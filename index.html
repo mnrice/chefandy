@@ -1,3 +1,8 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chef Grandpa Andy</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -126,6 +131,8 @@ button:focus-visible{outline:4px solid var(--cherry); outline-offset:3px}
   *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important}
 }
 </style>
+</head>
+<body>
 
 <div id="app">
   <header class="top">
@@ -378,7 +385,7 @@ function pickVoice() {
 try { speechSynthesis.onvoiceschanged = pickVoice; } catch (e) {}
 setTimeout(pickVoice, 0);
 
-let gen = 0, sayId = 0;
+let gen = 0, sayId = 0, hintsGiven = 0;
 const later = (fn, ms) => { const g = gen; setTimeout(() => { if (g === gen) fn(); }, ms); };
 
 /* Grandpa's recorded lines (voice.json maps each line to an m4a clip), played with Web Audio.
@@ -400,6 +407,17 @@ function stopVoice() {
   if (curSrc) { try { curSrc.onended = null; curSrc.stop(); } catch (e) {} curSrc = null; }
   try { speechSynthesis.cancel(); } catch (e) {}
 }
+// Pause Grandpa (and all sounds) when the tab is hidden; carry on when it comes back.
+document.addEventListener('visibilitychange', () => {
+  const a = actx;
+  if (document.hidden) {
+    try { a && a.suspend(); } catch (e) {}
+    try { speechSynthesis.cancel(); } catch (e) {}
+  } else {
+    try { a && a.resume(); } catch (e) {}
+    lastAct = Date.now();
+  }
+});
 
 function say(text, after) {
   const parts = (Array.isArray(text) ? text : [text]).filter(Boolean);
@@ -556,7 +574,7 @@ function addToBowl(item) {
 
 /* ---------- step flow ---------- */
 function nextStep(prefix) {
-  stepIdx++; count = 0; busy = false; stirDist = 0; saidKeep = false;
+  stepIdx++; count = 0; hintsGiven = 0; busy = false; stirDist = 0; saidKeep = false;
   const s = STEPS[stepIdx];
   doneBtn.hidden = true;
   bowlWrap.classList.remove('stirring');
@@ -841,8 +859,10 @@ pan.addEventListener('pointerdown', e => {
 document.addEventListener('pointerdown', () => { lastAct = Date.now(); });
 
 setInterval(() => {
-  if (!playing || busy || start.hidden === false) return;
-  if (Date.now() - lastAct > 10000) {
+  if (!playing || busy || start.hidden === false || document.hidden) return;
+  // At most two gentle reminders per step: after 15s, then 30s more. Then Grandpa waits quietly.
+  if (hintsGiven < 2 && Date.now() - lastAct > (hintsGiven ? 30000 : 15000)) {
+    hintsGiven++;
     lastAct = Date.now();
     const s = STEPS[stepIdx];
     if (s) { say(s.kind === 'decorate' && toppings >= 6 ? "Tap the green check when you're all done!" : s.hint); nudge(); }
@@ -853,3 +873,5 @@ reset();
 showStart(false);
 })();
 </script>
+</body>
+</html>
