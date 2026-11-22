@@ -1,0 +1,855 @@
+<title>Chef Grandpa Andy</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<style>
+/* Layout: one-screen kitchen. Grandpa + speech bubble up top, the counter (bowl / pan / oven) below. Single warm-kitchen look in every theme. */
+:root{
+  --tile:#cdeee4; --tile-line:#b4e1d3;
+  --wood:#d39a62; --wood-dark:#a8703f;
+  --cherry:#e2463f; --ink:#3b2a22; --paper:#fffdf8;
+  --gold:#ffd23f; --leaf:#43b77a;
+  --font:'Fredoka', 'Arial Rounded MT Bold', 'Trebuchet MS', system-ui, sans-serif;
+  color-scheme: light;
+}
+[hidden]{display:none !important}
+html,body{height:100%}
+body{
+  margin:0; overflow:hidden; color:var(--ink); font-family:var(--font);
+  background-color:var(--tile);
+  background-image:linear-gradient(var(--tile-line) 2px,transparent 2px),linear-gradient(90deg,var(--tile-line) 2px,transparent 2px);
+  background-size:56px 56px;
+  -webkit-user-select:none; user-select:none; touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+}
+body::after{ /* wooden counter */
+  content:""; position:fixed; left:0; right:0; bottom:0; height:24vh; z-index:0;
+  background:repeating-linear-gradient(90deg,var(--wood) 0 140px,#cc935b 140px 142px);
+  border-top:10px solid var(--wood-dark);
+}
+#app{
+  position:relative; z-index:1; height:100%; box-sizing:border-box; display:flex; flex-direction:column;
+  padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px));
+}
+.top{display:flex; align-items:center; justify-content:space-between; gap:12px; padding-block:10px 4px}
+#progress{display:flex; flex-wrap:wrap; gap:6px}
+.pdot{width:20px; height:20px; border-radius:6px; border:2px dashed rgba(59,42,34,.3); background:rgba(255,255,255,.4); transition:background .3s, transform .3s}
+.pdot.done{background:#5a2c15; border:2px solid var(--ink); transform:rotate(-6deg)}
+.top-btns{display:flex; gap:10px}
+.iconbtn{width:54px; height:54px; border-radius:50%; border:3px solid var(--ink); background:var(--paper); box-shadow:0 4px 0 var(--ink); display:grid; place-items:center; cursor:pointer; padding:0}
+.iconbtn:active{transform:translateY(3px); box-shadow:0 1px 0 var(--ink)}
+.iconbtn svg{width:28px; height:28px}
+button:focus-visible{outline:4px solid var(--cherry); outline-offset:3px}
+
+.kitchen{flex:1; display:flex; flex-direction:column; min-height:0}
+.chef{display:flex; align-items:center; justify-content:center; gap:14px; height:36%; min-height:0}
+#grandpa{height:100%; width:auto; max-width:42%; overflow:visible; flex-shrink:0}
+#bubble{
+  position:relative; background:var(--paper); border:3px solid var(--ink); border-radius:24px;
+  padding:12px 18px; font-size:clamp(1.05rem,3.4vmin,1.7rem); font-weight:600; line-height:1.25; max-width:22ch; min-width:0;
+  box-shadow:0 5px 0 rgba(59,42,34,.18); text-wrap:balance;
+}
+#bubble::before{content:""; position:absolute; width:18px; height:18px; background:var(--paper); border-left:3px solid var(--ink); border-bottom:3px solid var(--ink); left:-12px; top:calc(50% - 9px); transform:rotate(45deg)}
+#bubble.pop{animation:pop .35s ease-out}
+@keyframes pop{from{transform:scale(.85)}60%{transform:scale(1.04)}to{transform:scale(1)}}
+
+#stage{flex:1; position:relative; display:flex; align-items:flex-end; justify-content:center; gap:4vmin; padding-bottom:7vh; min-height:0}
+#items,#bowlWrap,#panWrap,#ovenWrap{display:none; position:relative}
+#stage[data-scene=bowl] #items, #stage[data-scene=bowl] #bowlWrap,
+#stage[data-scene=pour] #bowlWrap, #stage[data-scene=pour] #panWrap,
+#stage[data-scene=bake] #panWrap, #stage[data-scene=bake] #ovenWrap,
+#stage[data-scene=pan] #panWrap{display:flex}
+#items{gap:3vmin; align-items:flex-end}
+#bowlWrap{width:clamp(130px,42vmin,340px); cursor:pointer}
+#panWrap{width:clamp(150px,44vmin,400px)}
+#stage[data-scene=pan] #panWrap{width:clamp(250px,78vmin,580px); cursor:pointer}
+#ovenWrap{width:clamp(140px,40vmin,320px); cursor:pointer}
+#bowlWrap svg,#panWrap svg,#ovenWrap svg{width:100%; height:auto; display:block; overflow:visible}
+.item{background:none; border:none; padding:0; width:clamp(96px,24vmin,190px); cursor:pointer}
+.item svg{width:100%; height:auto; display:block; overflow:visible}
+
+#spoonG{display:none}
+#bowlWrap.stirring #spoonG{display:inline}
+
+.target{animation:bounce 1.1s ease-in-out infinite; filter:drop-shadow(0 0 14px var(--gold)) drop-shadow(0 0 4px var(--gold))}
+.glowing{animation:glowpulse 1.4s ease-in-out infinite}
+.nudge{animation:wiggle .45s ease-in-out 3 !important}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes wiggle{0%,100%{transform:rotate(0) scale(1.05)}25%{transform:rotate(-8deg) scale(1.1)}75%{transform:rotate(8deg) scale(1.1)}}
+@keyframes glowpulse{0%,100%{filter:drop-shadow(0 0 4px var(--gold))}50%{filter:drop-shadow(0 0 18px var(--gold))}}
+
+#doneBtn{position:absolute; right:0; bottom:7vh; width:92px; height:92px; border-radius:50%; border:4px solid var(--ink); background:var(--leaf); box-shadow:0 6px 0 var(--ink); cursor:pointer; display:grid; place-items:center; padding:0; animation:bounce 1.1s ease-in-out infinite}
+#doneBtn svg{width:52px; height:52px}
+
+/* Grandpa animation */
+#gpAll{animation:bob 3s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+#eyes{transform-origin:110px 131px; animation:blink 4.5s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+#mouth{transform-origin:110px 168px}
+#stache{transform-origin:110px 158px}
+.talking #mouth{animation:talk .22s ease-in-out infinite alternate}
+.talking #stache{animation:stache .22s ease-in-out infinite alternate}
+@keyframes talk{from{transform:scaleY(.6)}to{transform:scaleY(1.35)}}
+@keyframes stache{from{transform:translateY(0) rotate(-1.5deg)}to{transform:translateY(-2px) rotate(1.5deg)}}
+#arm{transform-origin:160px 226px}
+.cheer #arm{animation:wave .5s ease-in-out infinite alternate}
+.cheer #gpAll{animation:hop .5s ease-in-out infinite alternate}
+@keyframes wave{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+@keyframes hop{from{transform:translateY(0)}to{transform:translateY(-10px)}}
+
+#oven #glow{opacity:0}
+#oven.baking #glow{animation:ovenglow .9s ease-in-out infinite alternate}
+@keyframes ovenglow{from{opacity:.25}to{opacity:.65}}
+.tdot{fill:#f6b3ae; transition:fill .2s}
+.tdot.on{fill:var(--gold)}
+
+/* Start / end card */
+#start{position:fixed; inset:0; z-index:60; display:flex; align-items:flex-end; justify-content:center; padding:0 16px 10vh; background:rgba(205,238,228,.55); backdrop-filter:blur(2px)}
+.card{background:var(--paper); border:4px solid var(--ink); border-radius:28px; padding:20px 28px 24px; text-align:center; box-shadow:0 8px 0 rgba(59,42,34,.25); display:flex; flex-direction:column; align-items:center; gap:14px; max-width:100%}
+.card h1{margin:0; font-size:clamp(1.6rem,6vmin,3rem); line-height:1.05; color:var(--cherry); font-weight:700; text-wrap:balance}
+.card p{margin:0; font-size:1.05rem; font-weight:500; opacity:.8}
+#playBtn{width:120px; height:120px; border-radius:50%; border:5px solid var(--ink); background:var(--cherry); box-shadow:0 8px 0 var(--ink); cursor:pointer; display:grid; place-items:center; padding:0; animation:bounce 1.2s ease-in-out infinite}
+#playBtn:active{box-shadow:0 2px 0 var(--ink)}
+#playBtn svg{width:58px; height:58px}
+
+.confetti{position:fixed; width:10px; height:14px; margin:-7px 0 0 -5px; border-radius:3px; z-index:70; pointer-events:none}
+.flyer{position:fixed; z-index:50; pointer-events:none}
+
+@media (orientation:landscape){
+  .kitchen{flex-direction:row}
+  .chef{flex-direction:column-reverse; height:auto; width:32%; justify-content:flex-end; padding-bottom:22vh}
+  #grandpa{max-width:100%; width:auto; height:auto; max-height:58%; flex-shrink:1; min-height:0}
+  #bubble::before{left:calc(50% - 9px); top:auto; bottom:-12px; transform:rotate(-45deg)}
+  #stage[data-scene=pan] #panWrap{width:clamp(250px,64vmin,580px)}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important}
+}
+</style>
+
+<div id="app">
+  <header class="top">
+    <div id="progress" aria-label="Recipe progress"></div>
+    <div class="top-btns">
+      <button class="iconbtn" id="repeatBtn" aria-label="Hear Grandpa again">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#3b2a22" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#ffd23f"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+      </button>
+      <button class="iconbtn" id="homeBtn" aria-label="Start over">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#3b2a22" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" fill="#ffd1dc"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="kitchen">
+    <section class="chef">
+      <svg id="grandpa" viewBox="0 0 220 300" role="img" aria-label="Chef Grandpa Andy">
+        <g id="gpAll">
+          <!-- sweatshirt -->
+          <path d="M34,300 C34,232 66,206 110,206 C154,206 186,232 186,300 Z" fill="#d6d9dc" stroke="#3b2a22" stroke-width="3"/>
+          <!-- apron -->
+          <path d="M84,226 L96,208 M136,226 L124,208" stroke="#3b2a22" stroke-width="3" fill="none"/>
+          <path d="M76,226 L144,226 L152,300 L68,300 Z" fill="#ffffff" stroke="#3b2a22" stroke-width="3" stroke-linejoin="round"/>
+          <text x="110" y="250" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="16" fill="#e2463f">ANDY</text>
+          <rect x="94" y="262" width="32" height="22" rx="5" fill="#ffe0e6" stroke="#3b2a22" stroke-width="2.5"/>
+          <path d="M110,278 C104,273 102,270 104,267 C106,264 109,265 110,268 C111,265 114,264 116,267 C118,270 116,273 110,278 Z" fill="#e2463f"/>
+          <!-- waving arm with wooden spoon -->
+          <g id="arm">
+            <path d="M160,226 Q192,216 196,186" stroke="#3b2a22" stroke-width="28" stroke-linecap="round" fill="none"/>
+            <path d="M160,226 Q192,216 196,186" stroke="#d6d9dc" stroke-width="22" stroke-linecap="round" fill="none"/>
+            <line x1="197" y1="180" x2="206" y2="120" stroke="#3b2a22" stroke-width="9" stroke-linecap="round"/>
+            <line x1="197" y1="180" x2="206" y2="120" stroke="#c98b55" stroke-width="5" stroke-linecap="round"/>
+            <ellipse cx="207" cy="108" rx="9" ry="14" fill="#c98b55" stroke="#3b2a22" stroke-width="2.5"/>
+            <circle cx="196" cy="182" r="12" fill="#f1c09b" stroke="#3b2a22" stroke-width="2.5"/>
+          </g>
+          <!-- neck & collar -->
+          <rect x="96" y="184" width="28" height="26" fill="#f1c09b"/>
+          <ellipse cx="110" cy="208" rx="24" ry="7" fill="#c3c7cb" stroke="#3b2a22" stroke-width="2.5"/>
+          <!-- ears -->
+          <ellipse cx="58" cy="140" rx="10" ry="15" fill="#f1c09b" stroke="#3b2a22" stroke-width="3"/>
+          <ellipse cx="162" cy="140" rx="10" ry="15" fill="#f1c09b" stroke="#3b2a22" stroke-width="3"/>
+          <!-- head -->
+          <ellipse cx="110" cy="135" rx="52" ry="60" fill="#f1c09b" stroke="#3b2a22" stroke-width="3"/>
+          <!-- graying hair at the sides -->
+          <path d="M61,102 Q54,126 62,148 Q66,128 76,102 Z" fill="#8c7a68"/>
+          <path d="M159,102 Q166,126 158,148 Q154,128 144,102 Z" fill="#8c7a68"/>
+          <!-- cheeks -->
+          <circle cx="78" cy="160" r="10" fill="#ff8f8f" opacity=".35"/>
+          <circle cx="142" cy="160" r="10" fill="#ff8f8f" opacity=".35"/>
+          <!-- eyebrows -->
+          <path d="M76,111 Q89,103 102,110" stroke="#7d6b5a" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <path d="M118,110 Q131,103 144,111" stroke="#7d6b5a" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <!-- eyes -->
+          <g id="eyes">
+            <circle cx="89" cy="131" r="5" fill="#2b2420"/><circle cx="131" cy="131" r="5" fill="#2b2420"/>
+            <circle cx="90.5" cy="129.5" r="1.6" fill="#ffffff"/><circle cx="132.5" cy="129.5" r="1.6" fill="#ffffff"/>
+          </g>
+          <!-- wire glasses -->
+          <g fill="#ffffff" fill-opacity=".18" stroke="#b08d57" stroke-width="2.5">
+            <rect x="73" y="118" width="32" height="25" rx="9"/><rect x="115" y="118" width="32" height="25" rx="9"/>
+          </g>
+          <path d="M105,128 Q110,124 115,128 M73,126 L60,123 M147,126 L160,123" stroke="#b08d57" stroke-width="2.5" fill="none"/>
+          <!-- nose -->
+          <ellipse cx="110" cy="148" rx="10" ry="9" fill="#e9a98a" stroke="#3b2a22" stroke-width="2"/>
+          <!-- mouth -->
+          <g id="mouth">
+            <path d="M97,167 Q110,186 123,167 Z" fill="#7a2e2a" stroke="#3b2a22" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M104,176 Q110,182 116,176 Q110,173 104,176 Z" fill="#ff8a8a"/>
+          </g>
+          <!-- the famous handlebar mustache -->
+          <g id="stache" fill="#9b5b2e" stroke="#5e3417" stroke-width="2.5" stroke-linejoin="round">
+            <path d="M110,166 C98,170 84,168 72,162 C64,158 58,154 57,147 C56,141 61,138 65,141 C61,143 61,148 66,150 C74,154 84,150 94,150 C102,150 107,152 110,154 Z"/>
+            <path transform="translate(220,0) scale(-1,1)" d="M110,166 C98,170 84,168 72,162 C64,158 58,154 57,147 C56,141 61,138 65,141 C61,143 61,148 66,150 C74,154 84,150 94,150 C102,150 107,152 110,154 Z"/>
+            <ellipse cx="110" cy="160" rx="7" ry="5" stroke="none"/>
+          </g>
+          <!-- chef hat -->
+          <g stroke="#3b2a22" stroke-width="6" fill="#ffffff">
+            <circle cx="80" cy="60" r="26"/><circle cx="140" cy="60" r="26"/><circle cx="110" cy="46" r="32"/>
+            <rect x="64" y="70" width="92" height="34" rx="8"/>
+          </g>
+          <g fill="#ffffff">
+            <circle cx="80" cy="60" r="26"/><circle cx="140" cy="60" r="26"/><circle cx="110" cy="46" r="32"/>
+            <rect x="64" y="70" width="92" height="34" rx="8"/>
+          </g>
+          <path d="M88,76 L88,100 M110,76 L110,100 M132,76 L132,100" stroke="#e4ded4" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        </g>
+      </svg>
+      <div id="bubble" aria-live="polite">Hi! I'm Chef Grandpa Andy!</div>
+    </section>
+
+    <section id="stage" data-scene="bowl">
+      <div id="items"></div>
+
+      <div id="bowlWrap" aria-label="Mixing bowl">
+        <svg id="bowl" viewBox="0 0 200 150">
+          <defs><clipPath id="surfClip"><ellipse cx="100" cy="46" rx="84" ry="19"/></clipPath></defs>
+          <ellipse cx="100" cy="140" rx="44" ry="8" fill="#2f74ad" stroke="#3b2a22" stroke-width="3"/>
+          <path d="M8,44 Q12,136 100,138 Q188,136 192,44 Z" fill="#5aa9e6" stroke="#3b2a22" stroke-width="3.5" stroke-linejoin="round"/>
+          <g fill="#ffffff" opacity=".85">
+            <circle cx="40" cy="78" r="6"/><circle cx="70" cy="104" r="6"/><circle cx="100" cy="80" r="6"/><circle cx="130" cy="104" r="6"/><circle cx="160" cy="78" r="6"/><circle cx="100" cy="122" r="5"/>
+          </g>
+          <ellipse cx="100" cy="44" rx="92" ry="24" fill="#3d8fd1" stroke="#3b2a22" stroke-width="3.5"/>
+          <ellipse cx="100" cy="46" rx="84" ry="19" fill="#eaf4fb"/>
+          <g clip-path="url(#surfClip)">
+            <ellipse id="batter" cx="100" cy="46" rx="84" ry="19" fill="#f5cf63" opacity="0"/>
+            <g id="blobs"></g>
+            <g id="bowlChips"></g>
+          </g>
+          <g id="spoonG">
+            <g id="spoonInner">
+              <rect x="95" y="-46" width="11" height="96" rx="5.5" fill="#c98b55" stroke="#3b2a22" stroke-width="3" transform="rotate(16 100 48)"/>
+              <ellipse id="spoonRing" cx="100" cy="49" rx="13" ry="4.5" fill="#f5cf63"/>
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <div id="panWrap" aria-label="Brownie pan">
+        <svg id="pan" viewBox="0 0 300 200">
+          <rect x="8" y="16" width="284" height="168" rx="16" fill="#b9c2cb" stroke="#3b2a22" stroke-width="4"/>
+          <rect x="24" y="32" width="252" height="136" rx="8" fill="#98a2ad"/>
+          <g id="raw" opacity="0">
+            <rect x="24" y="32" width="252" height="136" rx="8" fill="#6a3519"/>
+            <path d="M44,54 Q130,40 220,56" stroke="#8a4d2a" stroke-width="6" fill="none" stroke-linecap="round" opacity=".7"/>
+            <g id="rawChips"></g>
+          </g>
+          <g id="pieces"></g>
+        </svg>
+      </div>
+
+      <div id="ovenWrap" aria-label="Oven">
+        <svg id="oven" viewBox="0 0 240 236">
+          <rect x="24" y="212" width="28" height="20" rx="5" fill="#3b2a22"/><rect x="188" y="212" width="28" height="20" rx="5" fill="#3b2a22"/>
+          <rect x="10" y="10" width="220" height="210" rx="20" fill="#e2463f"/>
+          <path d="M10,58 L10,30 Q10,10 30,10 L210,10 Q230,10 230,30 L230,58 Z" fill="#c43831"/>
+          <circle cx="42" cy="34" r="11" fill="#ffffff" stroke="#3b2a22" stroke-width="2.5"/><line x1="42" y1="34" x2="42" y2="25" stroke="#3b2a22" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="76" cy="34" r="11" fill="#ffffff" stroke="#3b2a22" stroke-width="2.5"/><line x1="76" y1="34" x2="83" y2="28" stroke="#3b2a22" stroke-width="3" stroke-linecap="round"/>
+          <g id="timer">
+            <circle class="tdot" cx="118" cy="34" r="7"/><circle class="tdot" cx="140" cy="34" r="7"/><circle class="tdot" cx="162" cy="34" r="7"/><circle class="tdot" cx="184" cy="34" r="7"/><circle class="tdot" cx="206" cy="34" r="7"/>
+          </g>
+          <rect x="26" y="70" width="188" height="136" rx="14" fill="#f4efe9" stroke="#3b2a22" stroke-width="3"/>
+          <rect x="60" y="78" width="120" height="10" rx="5" fill="#a9b1ba" stroke="#3b2a22" stroke-width="2.5"/>
+          <rect x="46" y="98" width="148" height="92" rx="10" fill="#3a3340" stroke="#3b2a22" stroke-width="3"/>
+          <line x1="52" y1="172" x2="188" y2="172" stroke="#77707d" stroke-width="3"/>
+          <rect id="ovenPan" x="72" y="152" width="96" height="20" rx="5" fill="#6a3519" opacity="0"/>
+          <rect id="glow" x="46" y="98" width="148" height="92" rx="10" fill="#ff9a3c"/>
+          <rect x="10" y="10" width="220" height="210" rx="20" fill="none" stroke="#3b2a22" stroke-width="4"/>
+        </svg>
+      </div>
+
+      <button id="doneBtn" hidden aria-label="All done decorating">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+      </button>
+    </section>
+  </main>
+</div>
+
+<div id="start">
+  <div class="card">
+    <h1 id="startTitle">Let's Bake Brownies!</h1>
+    <button id="playBtn" aria-label="Play">
+      <svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="#ffffff" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/></svg>
+    </button>
+    <p id="startNote">Turn the sound on, then tap play</p>
+  </div>
+</div>
+
+<script>
+(() => {
+const NS = 'http://www.w3.org/2000/svg';
+const $ = s => document.querySelector(s);
+const R = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const COLORS = ['#ff5d8f', '#ffd23f', '#3ec1d3', '#9b5de5', '#43b77a', '#ff8a3c'];
+
+const stage = $('#stage'), items = $('#items'), bubble = $('#bubble'), grandpa = $('#grandpa');
+const bowlWrap = $('#bowlWrap'), panWrap = $('#panWrap'), ovenWrap = $('#ovenWrap');
+const batter = $('#batter'), blobs = $('#blobs'), bowlChips = $('#bowlChips'), spoon = $('#spoonInner'), spoonRing = $('#spoonRing');
+const pan = $('#pan'), raw = $('#raw'), rawChips = $('#rawChips'), pieces = $('#pieces');
+const oven = $('#oven'), ovenPan = $('#ovenPan'), tdots = [...document.querySelectorAll('.tdot')];
+const doneBtn = $('#doneBtn'), start = $('#start');
+
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const drop = (x, y, s) => `M${x},${y - 6 * s} Q${x + 5 * s},${y + 4 * s} ${x},${y + 4 * s} Q${x - 5 * s},${y + 4 * s} ${x},${y - 6 * s}Z`;
+
+/* ---------- sound ---------- */
+let actx = null;
+function ac() {
+  if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { actx = null; } }
+  return actx;
+}
+function tone(freq, dur, type = 'sine', vol = .2, slideTo) {
+  const a = ac(); if (!a) return;
+  const t = a.currentTime, o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + .05);
+}
+function noise(dur, vol = .2, freq = 1200, type = 'bandpass') {
+  const a = ac(); if (!a) return;
+  const n = Math.floor(a.sampleRate * dur), b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+  const s = a.createBufferSource(); s.buffer = b;
+  const f = a.createBiquadFilter(); f.type = type; f.frequency.value = freq;
+  const g = a.createGain(); g.gain.value = vol;
+  s.connect(f).connect(g).connect(a.destination); s.start();
+}
+const sfx = {
+  plop() { tone(520, .2, 'sine', .28, 110); },
+  crack() { noise(.07, .6, 2600, 'highpass'); setTimeout(() => tone(320, .15, 'sine', .2, 90), 60); },
+  pour() { noise(.7, .3, 800); },
+  swish() { noise(.25, .3, 550); },
+  tick() { tone(1250, .06, 'square', .06); },
+  ding() { tone(1318, 1.4, 'sine', .3); tone(1976, .9, 'sine', .12); },
+  pop() { tone(650 + Math.random() * 500, .12, 'triangle', .16, 1500); },
+  nom() { tone(230, .09, 'square', .1, 170); setTimeout(() => tone(200, .09, 'square', .1, 150), 120); },
+  yay() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, .28, 'triangle', .18), i * 110)); }
+};
+
+/* ---------- Grandpa's voice ---------- */
+let voice = null, voiceIsMale = false;
+// Natural-sounding male English voices (Apple, Microsoft, Google). Robotic novelty voices are skipped.
+const ROBOTIC = /grandpa|grandma|rocko|reed|eddy|flo|shelley|sandy|fred|ralph|bruce|albert|junior|zarvox|trinoids|whisper|boing|bubbles|cellos|bad news|good news|bahh|bells|jester|organ|superstar|wobble|hysterical|deranged|kathy|vicki|victoria|agnes|princess/i;
+// American male voices only (Apple + Microsoft). No British, Australian or Indian voices.
+const MALE_US = /\b(aaron|evan|nathan|tom|alex|guy|andrew|brian|christopher|eric|roger|davis|steffan|mark|david|jason|tony|male)\b/i;
+const NOT_US = /\b(uk|british|daniel|arthur|oliver|george|rishi|gordon|lee|ryan|thomas|william|liam)\b/i;
+const isUS = v => /en[-_]US/i.test(v.lang);
+function scoreVoice(v) {
+  let s = 0;
+  if (/premium|enhanced|natural|neural|online/i.test(v.name)) s += 50;
+  if (/\b(evan|nathan|aaron|tom|andrew|guy|christopher|brian)\b/i.test(v.name)) s += 8;
+  if (v.localService === false) s += 5;
+  return s;
+}
+function pickVoice() {
+  try {
+    const us = speechSynthesis.getVoices().filter(v => isUS(v) && !ROBOTIC.test(v.name) && !NOT_US.test(v.name));
+    const males = us.filter(v => !/female/i.test(v.name) && MALE_US.test(v.name)).sort((a, b) => scoreVoice(b) - scoreVoice(a));
+    if (males.length) { voice = males[0]; voiceIsMale = true; }
+    else { voice = us.sort((a, b) => scoreVoice(b) - scoreVoice(a))[0] || null; voiceIsMale = false; }
+  } catch (e) { voice = null; voiceIsMale = false; }
+}
+try { speechSynthesis.onvoiceschanged = pickVoice; } catch (e) {}
+setTimeout(pickVoice, 0);
+
+let gen = 0, sayId = 0;
+const later = (fn, ms) => { const g = gen; setTimeout(() => { if (g === gen) fn(); }, ms); };
+
+/* Grandpa's recorded lines (voice.json maps each line to an m4a clip), played with Web Audio.
+   If a clip is missing, the device's own speech voice is used instead. */
+const clipData = {}, clipBuf = {};
+fetch('voice.json').then(r => r.ok ? r.json() : null).then(j => { if (j) { Object.assign(clipData, j); decodeAll(); } }).catch(() => {});
+function decodeAll() {
+  const a = ac(); if (!a) return;
+  for (const t in clipData) {
+    if (clipBuf[t]) continue;
+    clipBuf[t] = 'pending';
+    const bin = atob(clipData[t]), u = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    a.decodeAudioData(u.buffer).then(b => { clipBuf[t] = b; }).catch(() => { delete clipBuf[t]; });
+  }
+}
+let curSrc = null;
+function stopVoice() {
+  if (curSrc) { try { curSrc.onended = null; curSrc.stop(); } catch (e) {} curSrc = null; }
+  try { speechSynthesis.cancel(); } catch (e) {}
+}
+
+function say(text, after) {
+  const parts = (Array.isArray(text) ? text : [text]).filter(Boolean);
+  const full = parts.join(' ');
+  const id = ++sayId, g = gen;
+  bubble.textContent = full;
+  bubble.classList.remove('pop'); void bubble.offsetWidth; bubble.classList.add('pop');
+  grandpa.classList.add('talking');
+  let ended = false;
+  const end = () => {
+    if (ended) return; ended = true;
+    if (id !== sayId) return;
+    grandpa.classList.remove('talking');
+    if (after && g === gen) after();
+  };
+  stopVoice();
+  const a = ac(), bufs = parts.map(p => clipBuf[p]);
+  if (a && bufs.length && bufs.every(b => b && b !== 'pending')) {
+    let i = 0;
+    const playNext = () => {
+      if (id !== sayId) return;
+      if (i >= bufs.length) { curSrc = null; setTimeout(end, 60); return; }
+      const src = a.createBufferSource(), gain = a.createGain();
+      src.buffer = bufs[i++]; gain.gain.value = 1.3;
+      src.connect(gain).connect(a.destination);
+      src.onended = playNext; curSrc = src; src.start();
+    };
+    playNext();
+    setTimeout(end, bufs.reduce((t, b) => t + b.duration, 0) * 1000 + 1500);
+    return;
+  }
+  let spoke = false;
+  try {
+    if (window.speechSynthesis && window.SpeechSynthesisUtterance) {
+      const u = new SpeechSynthesisUtterance(full);
+      if (voice) u.voice = voice;
+      u.lang = voice ? voice.lang : 'en-US';
+      u.rate = .95; u.pitch = voiceIsMale ? 1 : .75;
+      u.onend = () => setTimeout(end, 120);
+      u.onerror = () => setTimeout(end, 120);
+      speechSynthesis.speak(u);
+      spoke = true;
+    }
+  } catch (e) {}
+  setTimeout(end, spoke ? 2200 + full.length * 90 : 900 + full.length * 55);
+}
+
+/* ---------- the recipe ---------- */
+const ITEMS = {
+  egg: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="56" rx="28" ry="36" fill="#fff4e2" stroke="#3b2a22" stroke-width="3"/><ellipse cx="40" cy="42" rx="7" ry="11" fill="#ffffff"/></svg>`,
+  sugar: `<svg viewBox="0 0 100 100"><path d="M24,26 L76,26 L82,94 L18,94 Z" fill="#ff9fb8" stroke="#3b2a22" stroke-width="3" stroke-linejoin="round"/><path d="M24,26 L30,12 L70,12 L76,26" fill="#ffc4d3" stroke="#3b2a22" stroke-width="3" stroke-linejoin="round"/><rect x="28" y="48" width="44" height="26" rx="6" fill="#ffffff" stroke="#3b2a22" stroke-width="2.5"/><text x="50" y="66" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="12" fill="#e2463f">SUGAR</text></svg>`,
+  butter: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="76" rx="44" ry="13" fill="#bfe3f7" stroke="#3b2a22" stroke-width="3"/><polygon points="22,52 66,52 66,74 22,74" fill="#ffd84d" stroke="#3b2a22" stroke-width="3" stroke-linejoin="round"/><polygon points="22,52 36,40 80,40 66,52" fill="#ffe98a" stroke="#3b2a22" stroke-width="3" stroke-linejoin="round"/><polygon points="66,52 80,40 80,62 66,74" fill="#f2c53a" stroke="#3b2a22" stroke-width="3" stroke-linejoin="round"/><path d="M30,74 Q32,82 36,80 Q38,76 38,74" fill="#ffd84d" stroke="#3b2a22" stroke-width="2"/></svg>`,
+  cocoa: `<svg viewBox="0 0 100 100"><rect x="24" y="24" width="52" height="68" rx="8" fill="#7b4a2b" stroke="#3b2a22" stroke-width="3"/><rect x="20" y="14" width="60" height="16" rx="6" fill="#a8693f" stroke="#3b2a22" stroke-width="3"/><rect x="28" y="46" width="44" height="26" rx="4" fill="#f6e6cf"/><text x="50" y="64" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="12" fill="#7b4a2b">COCOA</text></svg>`,
+  flour: `<svg viewBox="0 0 100 100"><path d="M22,30 Q18,94 28,94 L72,94 Q82,94 78,30 Z" fill="#f7f3ea" stroke="#3b2a22" stroke-width="3" stroke-linejoin="round"/><path d="M22,30 Q30,14 38,24 Q46,10 54,24 Q62,10 70,22 Q80,16 78,30 Z" fill="#efe6d4" stroke="#3b2a22" stroke-width="3" stroke-linejoin="round"/><text x="50" y="62" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="13" fill="#c07a3e">FLOUR</text><path d="M50,84 L50,70 M50,74 L44,70 M50,78 L44,74 M50,74 L56,70 M50,78 L56,74" stroke="#d6a25a" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+  chips: `<svg viewBox="0 0 100 100"><path d="M12,56 Q16,92 50,92 Q84,92 88,56 Z" fill="#ffd23f" stroke="#3b2a22" stroke-width="3" stroke-linejoin="round"/>${
+    [[30,52],[44,46],[58,48],[70,54],[38,56],[52,56],[64,58],[50,38],[26,58],[76,58]].map(([x,y]) => `<path d="${drop(x,y,1.5)}" fill="#3a1d0c" stroke="#1f0f06" stroke-width="1.5"/>`).join('')
+  }<ellipse cx="50" cy="56" rx="38" ry="5" fill="none" stroke="#3b2a22" stroke-width="3"/></svg>`
+};
+
+const STEPS = [
+  { kind: 'add', item: 'egg', times: 2, rot: 220, say: "First, let's crack two eggs. Tap the egg!", hint: 'Tap the egg!', again: ['Crack! One more egg!'], sound: 'crack' },
+  { kind: 'add', item: 'sugar', times: 1, rot: -70, say: 'Now pour in the sugar. Tap the pink sugar bag!', hint: 'Tap the sugar!', sound: 'pour' },
+  { kind: 'add', item: 'butter', times: 1, rot: 30, say: 'Next comes the melty butter. Tap the butter!', hint: 'Tap the butter!' },
+  { kind: 'add', item: 'cocoa', times: 1, rot: -80, say: 'Here comes the chocolate! Tap the cocoa!', hint: 'Tap the cocoa!', sound: 'pour' },
+  { kind: 'add', item: 'flour', times: 1, rot: -70, say: 'Now a scoop of flour. Tap the flour bag!', hint: 'Tap the flour!', sound: 'pour' },
+  { kind: 'stir', times: 10, say: 'Time to stir! Tap the bowl lots and lots!', hint: 'Stir, stir, stir! Tap the bowl!' },
+  { kind: 'add', item: 'chips', times: 3, rot: -60, say: 'Chocolate chips! Tap the chips three times!', hint: 'Tap the chocolate chips!', again: ['One!', 'Two!'], finishSay: 'Three!' },
+  { kind: 'pour', say: "Let's pour it into the pan. Tap the bowl!", hint: 'Tap the bowl!' },
+  { kind: 'bake', say: 'Into the oven it goes! Tap the oven!', hint: 'Tap the red oven!' },
+  { kind: 'decorate', say: "Let's decorate! Tap the brownies to add sprinkles!", hint: 'Tap the brownies for sprinkles!' },
+  { kind: 'eat', say: 'Time to eat! Tap a brownie to take a big bite!', hint: 'Tap a brownie! Yum!' }
+];
+const PRAISE = ['Great job!', 'Wonderful!', 'You are a super chef!', 'Perfect!', 'Way to go!', 'Ooh, yummy!', 'CATCHPHRASE', 'CATCHPHRASE'];
+// Grandpa's catchphrases take turns: Candy Gram, then Land Shark, then Candy Gram...
+let catchIdx = 0;
+const catchphrase = () => ['Candy Gram!', 'Land Shark!'][catchIdx++ % 2];
+const COUNT = ['One!', 'Two!', 'Three!', 'Four!', 'Five!'];
+
+const progress = $('#progress');
+STEPS.forEach(() => { const d = document.createElement('span'); d.className = 'pdot'; progress.appendChild(d); });
+const pdots = [...progress.children];
+
+let stepIdx = -1, count = 0, busy = true, playing = false, lastAct = Date.now(), toppings = 0, eaten = 0, stirDist = 0, saidKeep = false;
+const BATTER_START = '#f5cf63', BATTER_END = '#6a3519';
+function lerpColor(a, b, t) {
+  const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const A = p(a), B = p(b);
+  return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join('');
+}
+
+/* ---------- helpers ---------- */
+function setTargets(...els) {
+  document.querySelectorAll('.target,.glowing').forEach(e => e.classList.remove('target', 'glowing'));
+  els.forEach(e => e && e.classList.add(e === panWrap ? 'glowing' : 'target'));
+}
+function nudge() {
+  document.querySelectorAll('.target, .glowing, #doneBtn:not([hidden])').forEach(e => {
+    e.classList.add('nudge'); setTimeout(() => e.classList.remove('nudge'), 1500);
+  });
+}
+function fly(fromEl, toEl, done, { rot = 0, scale = .45, yFrac = .3 } = {}) {
+  const a = fromEl.getBoundingClientRect(), b = toEl.getBoundingClientRect();
+  const c = fromEl.cloneNode(true);
+  c.removeAttribute('id'); c.classList.add('flyer');
+  Object.assign(c.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px', margin: 0 });
+  document.body.appendChild(c);
+  const dx = b.left + b.width / 2 - (a.left + a.width / 2);
+  const dy = b.top + b.height * yFrac - (a.top + a.height / 2);
+  const anim = c.animate([
+    { transform: 'translate(0,0) rotate(0deg) scale(1)' },
+    { transform: `translate(${dx * .5}px,${dy * .5 - 110}px) rotate(${rot * .5}deg) scale(.85)`, offset: .5 },
+    { transform: `translate(${dx}px,${dy}px) rotate(${rot}deg) scale(${scale})`, opacity: .15 }
+  ], { duration: reduce ? 200 : 800, easing: 'ease-in-out' });
+  anim.onfinish = () => { c.remove(); done && done(); };
+}
+function confetti(n) {
+  const r = stage.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height * .45;
+  for (let i = 0; i < n; i++) {
+    const d = document.createElement('i');
+    d.className = 'confetti'; d.style.background = COLORS[i % COLORS.length];
+    d.style.left = cx + 'px'; d.style.top = cy + 'px';
+    document.body.appendChild(d);
+    const ang = Math.random() * Math.PI * 2, dist = 60 + Math.random() * Math.min(innerWidth, innerHeight) * .45;
+    const x = Math.cos(ang) * dist, y = Math.sin(ang) * dist - 40;
+    d.animate([
+      { transform: 'translate(0,0) rotate(0deg)', opacity: 1 },
+      { transform: `translate(${x}px,${y + 160}px) rotate(${Math.random() * 720}deg)`, opacity: 0 }
+    ], { duration: 1200 + Math.random() * 900, easing: 'cubic-bezier(.2,.7,.4,1)' }).onfinish = () => d.remove();
+  }
+}
+
+/* ---------- bowl contents ---------- */
+function addToBowl(item) {
+  batter.setAttribute('opacity', '1');
+  const x = R(66, 134), y = R(40, 52);
+  switch (item) {
+    case 'egg':
+      el('ellipse', { cx: x, cy: y, rx: 17, ry: 8, fill: '#fffaf0' }, blobs);
+      el('circle', { cx: x, cy: y, r: 6, fill: '#ffad1f' }, blobs); break;
+    case 'sugar':
+      for (let i = 0; i < 26; i++) el('rect', { x: R(36, 162), y: R(34, 58), width: 3.5, height: 3.5, fill: '#ffffff' }, blobs); break;
+    case 'butter':
+      el('ellipse', { cx: x, cy: y, rx: 22, ry: 7, fill: '#ffe680', stroke: '#eec23e', 'stroke-width': 2 }, blobs); break;
+    case 'cocoa':
+      el('ellipse', { cx: 100, cy: 47, rx: 36, ry: 10, fill: '#6b3a1f' }, blobs);
+      el('ellipse', { cx: R(60, 80), cy: R(40, 50), rx: 10, ry: 4, fill: '#6b3a1f' }, blobs); break;
+    case 'flour':
+      el('ellipse', { cx: R(84, 116), cy: R(40, 48), rx: 28, ry: 8, fill: '#fbf8f1' }, blobs);
+      for (let i = 0; i < 10; i++) el('circle', { cx: R(50, 150), cy: R(36, 56), r: 1.8, fill: '#ffffff' }, blobs); break;
+    case 'chips':
+      for (let i = 0; i < 7; i++) el('path', { d: drop(R(36, 164), R(36, 58), .9), fill: '#2e170b' }, bowlChips); break;
+  }
+}
+
+/* ---------- step flow ---------- */
+function nextStep(prefix) {
+  stepIdx++; count = 0; busy = false; stirDist = 0; saidKeep = false;
+  const s = STEPS[stepIdx];
+  doneBtn.hidden = true;
+  bowlWrap.classList.remove('stirring');
+  items.innerHTML = '';
+  if (s.kind === 'add') {
+    stage.dataset.scene = 'bowl';
+    const b = document.createElement('button');
+    b.className = 'item'; b.setAttribute('aria-label', s.item); b.innerHTML = ITEMS[s.item];
+    b.addEventListener('pointerdown', e => { e.preventDefault(); tapItem(b, s); });
+    items.appendChild(b);
+    setTargets(b);
+  } else if (s.kind === 'stir') {
+    stage.dataset.scene = 'bowl';
+    bowlWrap.classList.add('stirring');
+    setTargets(bowlWrap);
+  } else if (s.kind === 'pour') {
+    stage.dataset.scene = 'pour';
+    setTargets(bowlWrap);
+  } else if (s.kind === 'bake') {
+    stage.dataset.scene = 'bake';
+    setTargets(ovenWrap);
+  } else if (s.kind === 'decorate') {
+    stage.dataset.scene = 'pan'; toppings = 0;
+    setTargets(panWrap);
+  } else if (s.kind === 'eat') {
+    stage.dataset.scene = 'pan'; eaten = 0;
+    setTargets(panWrap);
+  }
+  lastAct = Date.now();
+  say([].concat(prefix || [], s.say));
+}
+function finishStep() {
+  busy = true;
+  setTargets();
+  pdots[stepIdx].classList.add('done');
+  sfx.yay(); confetti(26);
+  const fs = STEPS[stepIdx].finishSay;
+  let line = fs ? [fs, catchphrase()] : pick(PRAISE);
+  if (line === 'CATCHPHRASE') line = catchphrase();
+  later(() => nextStep(line), 450);
+}
+
+function tapItem(btn, s) {
+  if (busy || STEPS[stepIdx] !== s) return;
+  busy = true;
+  const art = btn.querySelector('svg');
+  if (s.sound === 'pour') sfx.pour();
+  if (count + 1 >= s.times) { btn.classList.remove('target'); }
+  fly(art, bowlWrap, () => {
+    if (s.sound === 'crack') sfx.crack(); else sfx.plop();
+    addToBowl(s.item);
+    count++;
+    if (count >= s.times) { btn.style.visibility = 'hidden'; finishStep(); }
+    else { busy = false; lastAct = Date.now(); say(s.again[(count - 1) % s.again.length]); }
+  }, { rot: s.rot });
+  if (count + 1 >= s.times) art.style.opacity = '.25';
+}
+
+function stirTick() {
+  const s = STEPS[stepIdx];
+  if (busy || !s || s.kind !== 'stir') return;
+  count++; lastAct = Date.now();
+  sfx.swish();
+  spoon.animate([
+    { transform: 'translate(0px,0px)' },
+    { transform: 'translate(38px,3px)' },
+    { transform: 'translate(0px,9px)' },
+    { transform: 'translate(-38px,3px)' },
+    { transform: 'translate(0px,0px)' }
+  ], { duration: 520, easing: 'linear' });
+  const t = Math.min(1, count / s.times);
+  const col = lerpColor(BATTER_START, BATTER_END, t);
+  batter.setAttribute('fill', col);
+  spoonRing.setAttribute('fill', col);
+  blobs.style.opacity = String(1 - t);
+  if (count >= s.times) { later(finishStep, 450); busy = true; }
+  else if (count === 5 && !saidKeep) { saidKeep = true; say('Keep stirring! Round and round!'); }
+}
+
+function pour() {
+  busy = true; setTargets();
+  sfx.pour();
+  const b = bowlWrap.getBoundingClientRect(), p = panWrap.getBoundingClientRect();
+  const dx = (p.left + p.width * .3) - (b.left + b.width / 2), dy = (p.top - b.top) - b.height * .35;
+  bowlWrap.animate([
+    { transform: 'none' },
+    { transform: `translate(${dx}px,${dy}px) rotate(70deg)`, offset: .45 },
+    { transform: `translate(${dx}px,${dy}px) rotate(80deg)`, offset: .8 },
+    { transform: `translate(${dx}px,${dy - 30}px) rotate(80deg)`, opacity: 0 }
+  ], { duration: reduce ? 300 : 1800, easing: 'ease-in-out', fill: 'forwards' });
+  later(() => {
+    sfx.pour();
+    raw.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, fill: 'forwards' });
+    raw.setAttribute('opacity', '1');
+    for (let i = 0; i < 12; i++) el('path', { d: drop(R(40, 260), R(50, 155), 1.1), fill: '#2e170b' }, rawChips);
+  }, reduce ? 150 : 800);
+  later(finishStep, reduce ? 500 : 1900);
+}
+
+function bake() {
+  busy = true; setTargets();
+  sfx.plop();
+  const panArt = pan;
+  fly(panArt, ovenWrap, () => {
+    panWrap.style.visibility = 'hidden';
+    ovenPan.setAttribute('opacity', '1');
+    oven.classList.add('baking');
+    say("Now we wait while they bake. Let's count together!", () => later(() => countUp(0), 300));
+  }, { scale: .3, yFrac: .62 });
+  later(() => { panWrap.style.visibility = 'hidden'; }, 50);
+}
+function countUp(i) {
+  tdots[i].classList.add('on'); sfx.tick();
+  say(COUNT[i], () => later(() => i < 4 ? countUp(i + 1) : ovenDone(), 120));
+}
+function ovenDone() {
+  sfx.ding();
+  oven.classList.remove('baking');
+  ovenPan.setAttribute('opacity', '0');
+  buildPieces();
+  panWrap.style.visibility = '';
+  panWrap.animate([{ transform: 'scale(.4) translateX(60%)', opacity: 0 }, { transform: 'scale(1.06)', offset: .7 }, { transform: 'none', opacity: 1 }], { duration: 650, easing: 'ease-out' });
+  pdots[stepIdx].classList.add('done');
+  confetti(30);
+  later(() => nextStep('Ding! The brownies are ready!'), 500);
+}
+
+function buildPieces() {
+  raw.getAnimations().forEach(a => a.cancel());
+  raw.setAttribute('opacity', '0');
+  pieces.innerHTML = '';
+  const defs = el('defs', {}, pieces);
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) {
+    const x = 24 + c * 84, y = 32 + r * 68, i = r * 3 + c;
+    const clip = el('clipPath', { id: 'pieceClip' + i }, defs);
+    el('rect', { x: x + 2, y: y + 2, width: 80, height: 64, rx: 6 }, clip);
+    const g = el('g', { class: 'piece' }, pieces);
+    g.dataset.i = i;
+    g.dataset.x = x; g.dataset.y = y; g.dataset.bites = 0;
+    el('rect', { x: x + 2, y: y + 2, width: 80, height: 64, rx: 6, fill: '#4e2714', stroke: '#2a1408', 'stroke-width': 2.5 }, g);
+    el('path', { d: `M${x + 12},${y + 18} l10,-4 M${x + 50},${y + 44} l12,4 M${x + 22},${y + 48} l8,-6 M${x + 58},${y + 16} l8,5`, stroke: '#7a4426', 'stroke-width': 2.5, 'stroke-linecap': 'round', fill: 'none' }, g);
+    for (let i = 0; i < 3; i++) el('path', { d: drop(x + R(14, 70), y + R(14, 56), .9), fill: '#26110a' }, g);
+    el('g', { class: 'tops' }, g);
+  }
+}
+function svgPoint(svg, e) {
+  const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+  return p.matrixTransform(svg.getScreenCTM().inverse());
+}
+const TOP_KINDS = ['sprinkles', 'heart', 'sprinkles', 'star', 'dot'];
+function addTopping(e) {
+  const pt = svgPoint(pan, e);
+  if (pt.x < 24 || pt.x > 276 || pt.y < 32 || pt.y > 168) return;
+  const c = Math.min(2, Math.floor((pt.x - 24) / 84)), r = Math.min(1, Math.floor((pt.y - 32) / 68));
+  const g = pieces.querySelectorAll('.piece')[r * 3 + c].querySelector('.tops');
+  const kind = TOP_KINDS[toppings % TOP_KINDS.length];
+  const holder = el('g', { transform: `translate(${pt.x},${pt.y})` }, g);
+  if (kind === 'sprinkles') {
+    for (let i = 0; i < 7; i++) el('rect', { x: R(-14, 10), y: R(-12, 10), width: 9, height: 3.4, rx: 1.7, fill: pick(COLORS), transform: `rotate(${R(0, 180)})` }, holder);
+  } else if (kind === 'heart') {
+    el('path', { d: 'M0,10 C-6,5 -11,1 -11,-4 C-11,-9 -4,-11 0,-5 C4,-11 11,-9 11,-4 C11,1 6,5 0,10 Z', fill: '#ff4f79', stroke: '#ffffff', 'stroke-width': 2 }, holder);
+  } else if (kind === 'star') {
+    const pts = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? 5 : 12; pts.push((Math.cos(a) * rr).toFixed(1) + ',' + (Math.sin(a) * rr).toFixed(1)); }
+    el('polygon', { points: pts.join(' '), fill: '#ffd23f', stroke: '#ffffff', 'stroke-width': 1.5, 'stroke-linejoin': 'round' }, holder);
+  } else {
+    el('circle', { r: 8, fill: '#ffffff' }, holder);
+    el('circle', { cx: -2.5, cy: -2.5, r: 2.5, fill: '#ffe0e6' }, holder);
+  }
+  holder.animate([{ transform: `translate(${pt.x}px,${pt.y}px) scale(0)` }, { transform: `translate(${pt.x}px,${pt.y}px) scale(1.3)` }, { transform: `translate(${pt.x}px,${pt.y}px) scale(1)` }], { duration: 300 });
+  sfx.pop();
+  toppings++;
+  if (toppings === 6) { doneBtn.hidden = false; say("So pretty! Tap the green check when you're all done."); }
+  if (toppings >= 30) { doneBtn.hidden = true; finishStep(); }
+}
+function eatPiece(e) {
+  const piece = e.target.closest && e.target.closest('.piece');
+  if (!piece || piece.dataset.gone) return;
+  const x = +piece.dataset.x, y = +piece.dataset.y, bites = +piece.dataset.bites + 1;
+  piece.dataset.bites = bites;
+  sfx.nom();
+  crumbs(e.clientX, e.clientY);
+  if (bites === 1) {
+    const g = el('g', { 'clip-path': `url(#pieceClip${piece.dataset.i})` }, piece);
+    [[x + 80, y + 12, 15], [x + 64, y + 4, 11], [x + 84, y + 30, 11]].forEach(([cx, cy, rr]) => el('circle', { cx, cy, r: rr, fill: '#98a2ad' }, g));
+    if (Math.random() < .6) say(pick(['Mmm!', 'Yummy!', 'Nom nom nom!', 'So chocolatey!']));
+  } else {
+    piece.dataset.gone = '1';
+    piece.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300 }).onfinish = () => piece.remove();
+    eaten++;
+    if (eaten >= 6) { busy = true; later(finale, 500); }
+  }
+}
+function crumbs(cx, cy) {
+  for (let i = 0; i < 8; i++) {
+    const d = document.createElement('i');
+    d.className = 'confetti'; d.style.background = '#4e2714'; d.style.width = d.style.height = '7px'; d.style.borderRadius = '50%';
+    d.style.left = cx + 'px'; d.style.top = cy + 'px';
+    document.body.appendChild(d);
+    d.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${R(-60, 60)}px,${R(30, 90)}px)`, opacity: 0 }], { duration: 600 }).onfinish = () => d.remove();
+  }
+}
+function finale() {
+  pdots[stepIdx].classList.add('done');
+  setTargets();
+  grandpa.classList.add('cheer');
+  sfx.yay(); confetti(70); later(() => { confetti(50); sfx.yay(); }, 800);
+  say('You did it! You are the best little chef. I love baking with you!', () => later(() => showStart(true), 900));
+}
+
+/* ---------- start / reset ---------- */
+function reset() {
+  stepIdx = -1; count = 0; toppings = 0; eaten = 0;
+  blobs.innerHTML = ''; blobs.style.opacity = '1'; bowlChips.innerHTML = '';
+  batter.setAttribute('opacity', '0'); batter.setAttribute('fill', BATTER_START); spoonRing.setAttribute('fill', BATTER_START);
+  bowlWrap.getAnimations().forEach(a => a.cancel());
+  raw.getAnimations().forEach(a => a.cancel());
+  raw.setAttribute('opacity', '0'); rawChips.innerHTML = ''; pieces.innerHTML = '';
+  panWrap.style.visibility = ''; ovenPan.setAttribute('opacity', '0');
+  oven.classList.remove('baking'); tdots.forEach(d => d.classList.remove('on'));
+  pdots.forEach(d => d.classList.remove('done'));
+  items.innerHTML = ''; doneBtn.hidden = true;
+  bowlWrap.classList.remove('stirring');
+  grandpa.classList.remove('cheer', 'talking');
+  stage.dataset.scene = 'bowl';
+  setTargets();
+}
+function showStart(again) {
+  playing = false; busy = true;
+  $('#startTitle').textContent = again ? 'Yum! All done!' : "Let's Bake Brownies!";
+  $('#startNote').textContent = again ? 'Tap to bake again' : 'Turn the sound on, then tap play';
+  $('#playBtn').setAttribute('aria-label', again ? 'Play again' : 'Play');
+  start.hidden = false;
+}
+function begin() {
+  gen++;
+  try { const a = ac(); a && a.resume && a.resume(); } catch (e) {}
+  pickVoice(); decodeAll();
+  reset();
+  start.hidden = true;
+  playing = true; busy = true;
+  sfx.yay();
+  nextStep("Hi there, little chef! I'm Chef Grandpa Andy. Let's bake brownies together!");
+}
+
+$('#playBtn').addEventListener('click', begin);
+$('#homeBtn').addEventListener('click', () => {
+  gen++; stopVoice();
+  reset(); bubble.textContent = "Hi! I'm Chef Grandpa Andy!";
+  showStart(false);
+});
+$('#repeatBtn').addEventListener('click', () => {
+  const s = STEPS[stepIdx];
+  if (!playing) { say("Hi! I'm Chef Grandpa Andy! Tap the big red button to bake with me."); return; }
+  if (s && !busy) { say(s.kind === 'decorate' && toppings >= 6 ? "Tap the green check when you're all done!" : s.say); nudge(); }
+});
+doneBtn.addEventListener('click', () => {
+  if (busy || STEPS[stepIdx]?.kind !== 'decorate') return;
+  doneBtn.hidden = true; finishStep();
+});
+
+bowlWrap.addEventListener('pointerdown', e => {
+  const s = STEPS[stepIdx]; if (!playing || !s) return;
+  if (s.kind === 'stir') { e.preventDefault(); stirTick(); }
+  else if (s.kind === 'pour' && !busy) pour();
+});
+bowlWrap.addEventListener('pointermove', e => {
+  const s = STEPS[stepIdx];
+  if (!s || s.kind !== 'stir' || !(e.buttons || e.pointerType === 'touch')) return;
+  stirDist += Math.hypot(e.movementX || 0, e.movementY || 0);
+  if (stirDist > 140) { stirDist = 0; stirTick(); }
+});
+ovenWrap.addEventListener('pointerdown', () => {
+  const s = STEPS[stepIdx];
+  if (playing && s && s.kind === 'bake' && !busy) bake();
+});
+pan.addEventListener('pointerdown', e => {
+  const s = STEPS[stepIdx];
+  if (!playing || busy || !s) return;
+  if (s.kind === 'decorate') { e.preventDefault(); lastAct = Date.now(); addTopping(e); }
+  else if (s.kind === 'eat') { e.preventDefault(); lastAct = Date.now(); eatPiece(e); }
+});
+document.addEventListener('pointerdown', () => { lastAct = Date.now(); });
+
+setInterval(() => {
+  if (!playing || busy || start.hidden === false) return;
+  if (Date.now() - lastAct > 10000) {
+    lastAct = Date.now();
+    const s = STEPS[stepIdx];
+    if (s) { say(s.kind === 'decorate' && toppings >= 6 ? "Tap the green check when you're all done!" : s.hint); nudge(); }
+  }
+}, 1000);
+
+reset();
+showStart(false);
+})();
+</script>
