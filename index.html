@@ -26,11 +26,6 @@ body{
   background-size:56px 56px;
   -webkit-user-select:none; user-select:none; touch-action:manipulation; -webkit-tap-highlight-color:transparent;
 }
-body::after{ /* wooden counter */
-  content:""; position:fixed; left:0; right:0; bottom:0; height:24vh; z-index:0;
-  background:repeating-linear-gradient(90deg,var(--wood) 0 140px,#cc935b 140px 142px);
-  border-top:10px solid var(--wood-dark);
-}
 #app{
   position:relative; z-index:1; height:100%; box-sizing:border-box; display:flex; flex-direction:column;
   padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px));
@@ -45,47 +40,67 @@ body::after{ /* wooden counter */
 .iconbtn svg{width:28px; height:28px}
 button:focus-visible{outline:4px solid var(--cherry); outline-offset:3px}
 
-.kitchen{flex:1; display:flex; flex-direction:column; min-height:0}
-.chef{display:flex; align-items:center; justify-content:center; gap:14px; height:36%; min-height:0}
-#grandpa{height:100%; width:auto; max-width:42%; overflow:visible; flex-shrink:0}
+.kitchen{flex:1; position:relative; min-height:0; container-type:size; --T:42; --gw:min(calc((var(--T) - 3) / 1.32 * 1cqh), 46cqw)}
+/* Grandpa stands behind the counter: the counter (z 2) hides him below the waist. */
+#grandpa{position:absolute; z-index:1; left:1cqw; width:var(--gw); height:auto; aspect-ratio:220/300; bottom:calc((100 - var(--T)) * 1cqh - var(--gw) * .045); overflow:visible}
 #bubble{
-  position:relative; background:var(--paper); border:3px solid var(--ink); border-radius:24px;
-  padding:12px 18px; font-size:clamp(1.05rem,3.4vmin,1.7rem); font-weight:600; line-height:1.25; max-width:22ch; min-width:0;
+  position:absolute; z-index:4; left:calc(1cqw + var(--gw) * .8 + 14px); top:max(1cqh, calc(var(--T) * 1cqh - var(--gw) * .82));
+  max-width:min(24ch, calc(97cqw - var(--gw) * .8 - 18px)); box-sizing:border-box;
+  background:var(--paper); border:3px solid var(--ink); border-radius:24px;
+  padding:12px 18px; font-size:clamp(1rem,3.2vmin,1.6rem); font-weight:600; line-height:1.25;
   box-shadow:0 5px 0 rgba(59,42,34,.18); text-wrap:balance;
 }
-#bubble::before{content:""; position:absolute; width:18px; height:18px; background:var(--paper); border-left:3px solid var(--ink); border-bottom:3px solid var(--ink); left:-12px; top:calc(50% - 9px); transform:rotate(45deg)}
+#bubble::before, #bubble::after{content:""; position:absolute; width:0; height:0; border-style:solid}
+#bubble{--tail:max(8px, calc(var(--gw) * .274 - 11px))}
+#bubble::before{left:-18px; top:min(var(--tail), calc(100% - 28px)); border-width:11px 18px 11px 0; border-color:transparent var(--ink) transparent transparent}
+#bubble::after{left:-12px; top:calc(min(var(--tail), calc(100% - 28px)) + 4px); border-width:7px 12px 7px 0; border-color:transparent var(--paper) transparent transparent}
 #bubble.pop{animation:pop .35s ease-out}
 @keyframes pop{from{transform:scale(.85)}60%{transform:scale(1.04)}to{transform:scale(1)}}
+.counter{
+  position:absolute; z-index:2; top:calc(var(--T) * 1cqh); bottom:calc(-1 * env(safe-area-inset-bottom, 0px));
+  left:calc(-1 * max(16px, env(safe-area-inset-left, 0px))); right:calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
+  background:repeating-linear-gradient(90deg, transparent 0 160px, rgba(120,70,30,.12) 160px 163px), linear-gradient(180deg, #e6b47e 0, #d39a62 40%, #c98b55 100%);
+  border-top:12px solid var(--wood-dark); box-shadow:0 -3px 0 #8f5d33;
+}
+.counter::after{content:""; position:absolute; left:0; right:0; bottom:0; height:14%; background:var(--wood-dark); border-top:4px solid #8f5d33}
 
-#stage{flex:1; position:relative; display:flex; align-items:flex-end; justify-content:center; gap:4vmin; padding-bottom:7vh; min-height:0}
-#items,#bowlWrap,#panWrap,#ovenWrap,#choices,#skilletWrap,#plateWrap{display:none; position:relative}
+#stage{position:absolute; z-index:3; left:0; right:0; top:calc(var(--T) * 1cqh + 10px); bottom:0; box-sizing:border-box; display:flex; align-items:center; justify-content:center; gap:4cqw; padding-bottom:5cqh; container-type:size}
+#items,#bowlWrap,#panWrap,#ovenWrap,#choices,#skilletWrap,#plateWrap,#pizzaWrap{display:none; position:relative}
 #stage[data-scene=bowl] #items, #stage[data-scene=bowl] #bowlWrap,
 #stage[data-scene=pour] #bowlWrap, #stage[data-scene=pour] #panWrap,
 #stage[data-scene=bake] #panWrap, #stage[data-scene=bake] #ovenWrap,
 #stage[data-scene=pan] #panWrap,
 #stage[data-scene=choose] #choices,
 #stage[data-scene=griddle] #bowlWrap, #stage[data-scene=griddle] #skilletWrap, #stage[data-scene=griddle] #plateWrap,
-#stage[data-scene=plate] #items, #stage[data-scene=plate] #plateWrap{display:flex}
-#stage[data-scene=griddle]{gap:2vmin}
-#stage[data-scene=griddle] #bowlWrap{width:clamp(88px,26vmin,220px)}
-#skilletWrap{width:clamp(150px,44vmin,380px); cursor:pointer}
-#plateWrap{width:clamp(88px,26vmin,220px); cursor:pointer}
-#stage[data-scene=plate] #plateWrap{width:clamp(200px,56vmin,440px)}
-#skilletWrap svg,#plateWrap svg{width:100%; height:auto; display:block; overflow:visible}
-#choices{gap:4vmin; flex-wrap:wrap; justify-content:center; align-items:flex-end; align-self:center}
-.choice{background:var(--paper); border:4px solid var(--ink); border-radius:24px; padding:10px; width:clamp(96px,30vmin,230px); box-shadow:0 6px 0 var(--ink); cursor:pointer; transition:opacity .3s}
+#stage[data-scene=plate] #items, #stage[data-scene=plate] #plateWrap,
+#stage[data-scene=pizza] #items, #stage[data-scene=pizza] #pizzaWrap,
+#stage[data-scene=pizzaonly] #pizzaWrap,
+#stage[data-scene=pizzabake] #pizzaWrap, #stage[data-scene=pizzabake] #ovenWrap{display:flex}
+#items{gap:3cqw; align-items:flex-end; flex-wrap:wrap; justify-content:center; max-width:48cqw}
+.item{background:none; border:none; padding:0; width:min(24cqw, 62cqh, 190px); cursor:pointer}
+.item svg{width:100%; height:auto; display:block; overflow:visible}
+#stage[data-step=toppings] .item{width:min(20cqw, 40cqh, 150px)}
+#bowlWrap{width:min(40cqw, 100cqh, 340px); cursor:pointer}
+#panWrap{width:min(44cqw, 120cqh, 400px)}
+#stage[data-scene=pan] #panWrap{width:min(84cqw, 135cqh, 580px); cursor:pointer}
+#ovenWrap{width:min(38cqw, 90cqh, 320px); cursor:pointer}
+#stage[data-scene=griddle]{gap:2cqw}
+#stage[data-scene=griddle] #bowlWrap{width:min(26cqw, 70cqh, 220px)}
+#skilletWrap{width:min(42cqw, 125cqh, 380px); cursor:pointer}
+#plateWrap{width:min(26cqw, 70cqh, 220px); cursor:pointer}
+#stage[data-scene=plate] #plateWrap{width:min(56cqw, 100cqh, 440px)}
+#pizzaWrap{width:min(50cqw, 118cqh, 420px); cursor:pointer}
+#stage[data-scene=pizzaonly] #pizzaWrap{width:min(86cqw, 125cqh, 560px)}
+#stage[data-scene=pizzabake] #pizzaWrap{width:min(44cqw, 110cqh, 400px)}
+#bowlWrap svg,#panWrap svg,#ovenWrap svg,#skilletWrap svg,#plateWrap svg,#pizzaWrap svg{width:100%; height:auto; display:block; overflow:visible}
+#choices{gap:3cqw; flex-wrap:wrap; justify-content:center; align-items:center}
+.choice{box-sizing:border-box; background:var(--paper); border:4px solid var(--ink); border-radius:24px; padding:8px; width:min(29cqw, 78cqh, 230px); box-shadow:0 6px 0 var(--ink); cursor:pointer; transition:opacity .3s}
 .choice svg{width:100%; height:auto; display:block; overflow:visible}
 .choice.picked{animation:none; transform:scale(1.08); background:var(--gold)}
 #choices.done .choice:not(.picked){opacity:.3}
 #bowlWrap[data-tool=whisk] #spoonShape, #bowlWrap[data-tool=spoon] #whiskShape{display:none}
-#items{gap:3vmin; align-items:flex-end}
-#bowlWrap{width:clamp(130px,42vmin,340px); cursor:pointer}
-#panWrap{width:clamp(150px,44vmin,400px)}
-#stage[data-scene=pan] #panWrap{width:clamp(250px,78vmin,580px); cursor:pointer}
-#ovenWrap{width:clamp(140px,40vmin,320px); cursor:pointer}
-#bowlWrap svg,#panWrap svg,#ovenWrap svg{width:100%; height:auto; display:block; overflow:visible}
-.item{background:none; border:none; padding:0; width:clamp(96px,24vmin,190px); cursor:pointer}
-.item svg{width:100%; height:auto; display:block; overflow:visible}
+#pizzaSpoon{display:none}
+#pizzaWrap.spreading #pizzaSpoon{display:inline}
 
 #spoonG{display:none}
 #bowlWrap.stirring #spoonG{display:inline}
@@ -97,7 +112,7 @@ button:focus-visible{outline:4px solid var(--cherry); outline-offset:3px}
 @keyframes wiggle{0%,100%{transform:rotate(0) scale(1.05)}25%{transform:rotate(-8deg) scale(1.1)}75%{transform:rotate(8deg) scale(1.1)}}
 @keyframes glowpulse{0%,100%{filter:drop-shadow(0 0 4px var(--gold))}50%{filter:drop-shadow(0 0 18px var(--gold))}}
 
-#doneBtn{position:absolute; right:0; bottom:7vh; width:92px; height:92px; border-radius:50%; border:4px solid var(--ink); background:var(--leaf); box-shadow:0 6px 0 var(--ink); cursor:pointer; display:grid; place-items:center; padding:0; animation:bounce 1.1s ease-in-out infinite}
+#doneBtn{position:absolute; right:2cqw; bottom:6cqh; width:min(92px, 30cqh); height:min(92px, 30cqh); border-radius:50%; border:4px solid var(--ink); background:var(--leaf); box-shadow:0 6px 0 var(--ink); cursor:pointer; display:grid; place-items:center; padding:0; animation:bounce 1.1s ease-in-out infinite}
 #doneBtn svg{width:52px; height:52px}
 
 /* Grandpa animation */
@@ -136,11 +151,7 @@ button:focus-visible{outline:4px solid var(--cherry); outline-offset:3px}
 .flyer{position:fixed; z-index:50; pointer-events:none}
 
 @media (orientation:landscape){
-  .kitchen{flex-direction:row}
-  .chef{flex-direction:column-reverse; height:auto; width:32%; justify-content:flex-end; padding-bottom:22vh}
-  #grandpa{max-width:100%; width:auto; height:auto; max-height:58%; flex-shrink:1; min-height:0}
-  #bubble::before{left:calc(50% - 9px); top:auto; bottom:-12px; transform:rotate(-45deg)}
-  #stage[data-scene=pan] #panWrap{width:clamp(250px,64vmin,580px)}
+  .kitchen{--T:48}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important}
@@ -163,7 +174,6 @@ button:focus-visible{outline:4px solid var(--cherry); outline-offset:3px}
   </header>
 
   <main class="kitchen">
-    <section class="chef">
       <svg id="grandpa" viewBox="0 0 220 300" role="img" aria-label="Chef Grandpa Andy">
         <g id="gpAll">
           <!-- sweatshirt -->
@@ -175,14 +185,14 @@ button:focus-visible{outline:4px solid var(--cherry); outline-offset:3px}
           <rect x="94" y="262" width="32" height="22" rx="5" fill="#ffe0e6" stroke="#3b2a22" stroke-width="2.5"/>
           <path d="M110,278 C104,273 102,270 104,267 C106,264 109,265 110,268 C111,265 114,264 116,267 C118,270 116,273 110,278 Z" fill="#e2463f"/>
           <!-- waving arm with wooden spoon -->
-          <g id="arm">
+          <g transform="translate(220,0) scale(-1,1)"><g id="arm">
             <path d="M160,226 Q192,216 196,186" stroke="#3b2a22" stroke-width="28" stroke-linecap="round" fill="none"/>
             <path d="M160,226 Q192,216 196,186" stroke="#d6d9dc" stroke-width="22" stroke-linecap="round" fill="none"/>
             <line x1="197" y1="180" x2="206" y2="120" stroke="#3b2a22" stroke-width="9" stroke-linecap="round"/>
             <line x1="197" y1="180" x2="206" y2="120" stroke="#c98b55" stroke-width="5" stroke-linecap="round"/>
             <ellipse cx="207" cy="108" rx="9" ry="14" fill="#c98b55" stroke="#3b2a22" stroke-width="2.5"/>
             <circle cx="196" cy="182" r="12" fill="#f1c09b" stroke="#3b2a22" stroke-width="2.5"/>
-          </g>
+          </g></g>
           <!-- neck & collar -->
           <rect x="96" y="184" width="28" height="26" fill="#f1c09b"/>
           <ellipse cx="110" cy="208" rx="24" ry="7" fill="#c3c7cb" stroke="#3b2a22" stroke-width="2.5"/>
@@ -236,7 +246,7 @@ button:focus-visible{outline:4px solid var(--cherry); outline-offset:3px}
         </g>
       </svg>
       <div id="bubble" aria-live="polite">Hi! I'm Chef Grandpa Andy!</div>
-    </section>
+    <div class="counter" aria-hidden="true"></div>
 
     <section id="stage" data-scene="bowl">
       <div id="items"></div>
@@ -322,6 +332,55 @@ button:focus-visible{outline:4px solid var(--cherry); outline-offset:3px}
           <ellipse cx="120" cy="178" rx="80" ry="18" fill="#e6eef4"/>
           <g id="stack"></g>
           <g id="plateTop"><g id="syrupG"></g><g id="butterG"></g></g>
+        </svg>
+      </div>
+
+      <div id="pizzaWrap" aria-label="Pizza">
+        <svg id="pizza" viewBox="0 0 300 230">
+          <defs>
+            <mask id="eatMask" maskUnits="userSpaceOnUse" x="-60" y="-60" width="420" height="350">
+              <rect x="-60" y="-60" width="420" height="350" fill="#ffffff"/><polygon id="eatHole" points="" fill="#000000"/>
+            </mask>
+            <clipPath id="sliceClip"><polygon id="sliceShape" points=""/></clipPath>
+            <clipPath id="crustClip"><ellipse cx="150" cy="116" rx="124" ry="85"/></clipPath>
+          </defs>
+          <ellipse cx="150" cy="124" rx="146" ry="100" fill="#a8703f"/>
+          <ellipse cx="150" cy="116" rx="146" ry="100" fill="#dba36a" stroke="#3b2a22" stroke-width="3.5"/>
+          <path d="M40,90 Q150,40 262,92 M30,130 Q150,170 270,132" stroke="#c98b55" stroke-width="2.5" fill="none" opacity=".6"/>
+          <g id="doughToss">
+            <g id="ball">
+              <ellipse cx="150" cy="116" rx="64" ry="50" fill="#f3dfb0" stroke="#3b2a22" stroke-width="3"/>
+              <g id="lumps">
+                <ellipse cx="128" cy="124" rx="16" ry="9" fill="#e6c98e"/><ellipse cx="170" cy="104" rx="14" ry="8" fill="#e6c98e"/>
+                <ellipse cx="160" cy="134" rx="12" ry="7" fill="#e6c98e"/><ellipse cx="136" cy="100" rx="10" ry="6" fill="#e6c98e"/>
+              </g>
+              <ellipse cx="132" cy="98" rx="22" ry="11" fill="#fff6e0" opacity=".85"/>
+            </g>
+            <g id="discScale">
+              <g id="pizzaBody">
+                <ellipse id="crust" cx="150" cy="116" rx="134" ry="93" fill="#f0d29a" stroke="#3b2a22" stroke-width="3"/>
+                <ellipse id="doughTop" cx="150" cy="116" rx="118" ry="81" fill="#f6e2b6"/>
+                <g id="sauceG">
+                  <ellipse cx="150" cy="116" rx="112" ry="76" fill="#cf3b2b"/>
+                  <ellipse cx="146" cy="112" rx="96" ry="62" fill="#dc4a38" opacity=".7"/>
+                </g>
+                <g id="meltG" opacity="0">
+                  <ellipse cx="150" cy="116" rx="108" ry="73" fill="#f7d774"/>
+                  <circle cx="110" cy="96" r="7" fill="#e7a93a"/><circle cx="182" cy="132" r="9" fill="#e7a93a"/><circle cx="160" cy="88" r="5" fill="#e7a93a"/><circle cx="120" cy="144" r="6" fill="#e7a93a"/>
+                </g>
+                <g id="cheeseG"></g>
+                <g id="topsG"></g>
+                <g id="cutsG" clip-path="url(#crustClip)"></g>
+              </g>
+            </g>
+          </g>
+          <g id="sliceG"></g>
+          <g id="pizzaSpoon">
+            <g id="pizzaSpoonInner">
+              <rect x="146" y="40" width="11" height="78" rx="5.5" fill="#c98b55" stroke="#3b2a22" stroke-width="3" transform="rotate(20 150 116)"/>
+              <ellipse cx="150" cy="118" rx="16" ry="10" fill="#b47744" stroke="#3b2a22" stroke-width="3"/>
+            </g>
+          </g>
         </svg>
       </div>
 
@@ -524,11 +583,19 @@ const ITEMS = {
   butter: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="76" rx="44" ry="13" fill="#bfe3f7" stroke="#3b2a22" stroke-width="3"/><polygon points="22,52 66,52 66,74 22,74" fill="#ffd84d" stroke="#3b2a22" stroke-width="3" stroke-linejoin="round"/><polygon points="22,52 36,40 80,40 66,52" fill="#ffe98a" stroke="#3b2a22" stroke-width="3" stroke-linejoin="round"/><polygon points="66,52 80,40 80,62 66,74" fill="#f2c53a" stroke="#3b2a22" stroke-width="3" stroke-linejoin="round"/><path d="M30,74 Q32,82 36,80 Q38,76 38,74" fill="#ffd84d" stroke="#3b2a22" stroke-width="2"/></svg>`,
   cocoa: `<svg viewBox="0 0 100 100"><rect x="24" y="24" width="52" height="68" rx="8" fill="#7b4a2b" stroke="#3b2a22" stroke-width="3"/><rect x="20" y="14" width="60" height="16" rx="6" fill="#a8693f" stroke="#3b2a22" stroke-width="3"/><rect x="28" y="46" width="44" height="26" rx="4" fill="#f6e6cf"/><text x="50" y="64" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="12" fill="#7b4a2b">COCOA</text></svg>`,
   flour: `<svg viewBox="0 0 100 100"><path d="M22,30 Q18,94 28,94 L72,94 Q82,94 78,30 Z" fill="#f7f3ea" stroke="#3b2a22" stroke-width="3" stroke-linejoin="round"/><path d="M22,30 Q30,14 38,24 Q46,10 54,24 Q62,10 70,22 Q80,16 78,30 Z" fill="#efe6d4" stroke="#3b2a22" stroke-width="3" stroke-linejoin="round"/><text x="50" y="62" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="13" fill="#c07a3e">FLOUR</text><path d="M50,84 L50,70 M50,74 L44,70 M50,78 L44,74 M50,74 L56,70 M50,78 L56,74" stroke="#d6a25a" stroke-width="2.5" stroke-linecap="round"/></svg>`,
-  chips: `<svg viewBox="0 0 100 100"><path d="M12,56 Q16,92 50,92 Q84,92 88,56 Z" fill="#ffd23f" stroke="#3b2a22" stroke-width="3" stroke-linejoin="round"/>${
-    [[30,52],[44,46],[58,48],[70,54],[38,56],[52,56],[64,58],[50,38],[26,58],[76,58]].map(([x,y]) => `<path d="${drop(x,y,1.5)}" fill="#3a1d0c" stroke="#1f0f06" stroke-width="1.5"/>`).join('')
-  }<ellipse cx="50" cy="56" rx="38" ry="5" fill="none" stroke="#3b2a22" stroke-width="3"/></svg>`,
+  chips: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="56" rx="38" ry="9" fill="#d9a520" stroke="#3b2a22" stroke-width="3"/><path d="M15,57 Q50,28 85,57 Z" fill="#5a2d12"/>${
+    [[34,50],[46,44],[58,46],[68,52],[40,55],[52,53],[62,56],[50,38],[28,56],[74,56]].map(([x,y]) => `<path d="${drop(x,y,1.5)}" fill="#3a1d0c" stroke="#1f0f06" stroke-width="1.5"/>`).join('')
+  }<path d="M12,56 Q16,92 50,92 Q84,92 88,56 Q50,74 12,56 Z" fill="#ffd23f" stroke="#3b2a22" stroke-width="3" stroke-linejoin="round"/></svg>`,
   milk: `<svg viewBox="0 0 100 100"><path d="M28,34 L50,16 L72,34 L72,94 L28,94 Z" fill="#ffffff" stroke="#3b2a22" stroke-width="3" stroke-linejoin="round"/><path d="M28,34 L72,34" stroke="#3b2a22" stroke-width="3"/><rect x="29.5" y="50" width="41" height="26" fill="#5aa9e6"/><text x="50" y="68" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="13" fill="#ffffff">MILK</text><rect x="44" y="8" width="12" height="10" rx="2" fill="#5aa9e6" stroke="#3b2a22" stroke-width="2.5"/></svg>`,
-  syrup: `<svg viewBox="0 0 100 100"><path d="M40,12 L60,12 L60,24 Q78,32 76,52 L76,88 Q76,95 68,95 L32,95 Q24,95 24,88 L24,52 Q22,32 40,24 Z" fill="#b5651d" stroke="#3b2a22" stroke-width="3" stroke-linejoin="round"/><rect x="37" y="3" width="26" height="12" rx="3" fill="#e2463f" stroke="#3b2a22" stroke-width="2.5"/><rect x="30" y="54" width="40" height="24" rx="5" fill="#f6e6cf"/><text x="50" y="70" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="11" fill="#8a4513">SYRUP</text><path d="M32,40 Q35,32 42,28" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".55"/></svg>`
+  syrup: `<svg viewBox="0 0 100 100"><path d="M40,12 L60,12 L60,24 Q78,32 76,52 L76,88 Q76,95 68,95 L32,95 Q24,95 24,88 L24,52 Q22,32 40,24 Z" fill="#b5651d" stroke="#3b2a22" stroke-width="3" stroke-linejoin="round"/><rect x="37" y="3" width="26" height="12" rx="3" fill="#e2463f" stroke="#3b2a22" stroke-width="2.5"/><rect x="30" y="54" width="40" height="24" rx="5" fill="#f6e6cf"/><text x="50" y="70" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="11" fill="#8a4513">SYRUP</text><path d="M32,40 Q35,32 42,28" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".55"/></svg>`,
+  sauce: `<svg viewBox="0 0 100 100"><rect x="24" y="30" width="52" height="62" rx="10" fill="#d1382c" stroke="#3b2a22" stroke-width="3"/><rect x="20" y="16" width="60" height="16" rx="5" fill="#f2f2f2" stroke="#3b2a22" stroke-width="3"/><rect x="29" y="48" width="42" height="26" rx="5" fill="#fff6e0"/><text x="50" y="66" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="11" fill="#d1382c">SAUCE</text><path d="M30,40 Q32,34 38,33" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".5"/></svg>`,
+  cheese: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="56" rx="38" ry="9" fill="#2f74ad" stroke="#3b2a22" stroke-width="3"/><path d="M15,57 Q50,28 85,57 Z" fill="#ffd54a"/>${
+    [[26,54,20],[34,46,-30],[46,40,10],[58,44,40],[70,50,-15],[40,52,60],[54,50,-50],[64,40,25],[30,56,-10],[74,55,30],[48,46,80],[60,54,5]].map(([x,y,r]) => `<rect x="${x - 7}" y="${y - 2}" width="14" height="4" rx="2" fill="#ffe27a" stroke="#d9a520" stroke-width="1" transform="rotate(${r} ${x} ${y})"/>`).join('')
+  }<path d="M12,56 Q16,92 50,92 Q84,92 88,56 Q50,74 12,56 Z" fill="#5aa9e6" stroke="#3b2a22" stroke-width="3" stroke-linejoin="round"/></svg>`,
+  pepperoni: `<svg viewBox="0 0 100 100"><g stroke="#3b2a22" stroke-width="3"><circle cx="36" cy="62" r="22" fill="#c0392b"/><circle cx="64" cy="42" r="22" fill="#c94434"/></g><g fill="#8e2418"><circle cx="30" cy="58" r="3"/><circle cx="42" cy="68" r="3.5"/><circle cx="34" cy="72" r="2.5"/><circle cx="60" cy="36" r="3"/><circle cx="70" cy="46" r="3.5"/><circle cx="62" cy="50" r="2.5"/></g></svg>`,
+  mushrooms: `<svg viewBox="0 0 100 100"><g stroke="#3b2a22" stroke-width="3" stroke-linejoin="round"><rect x="38" y="52" width="22" height="34" rx="8" fill="#f3e6d2"/><path d="M14,58 Q14,20 49,20 Q84,20 84,58 Z" fill="#c9a27e"/></g><g fill="#ead8bf"><circle cx="34" cy="40" r="5"/><circle cx="56" cy="32" r="4"/><circle cx="66" cy="46" r="5"/></g></svg>`,
+  peppers: `<svg viewBox="0 0 100 100"><path d="M50,28 C30,20 14,34 17,58 C20,82 34,93 50,86 C66,93 80,82 83,58 C86,34 70,20 50,28 Z" fill="#3aa346" stroke="#3b2a22" stroke-width="3" stroke-linejoin="round"/><path d="M50,28 Q48,14 58,8" stroke="#2d6a2f" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M50,32 Q46,58 50,84" stroke="#2f8a3a" stroke-width="3" fill="none"/><path d="M29,42 Q26,54 29,66" stroke="#9bdca5" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`,
+  olives: `<svg viewBox="0 0 100 100"><g stroke="#3b2a22" stroke-width="2.5"><circle cx="30" cy="62" r="16" fill="#2b2b2b"/><circle cx="66" cy="66" r="16" fill="#2b2b2b"/><circle cx="48" cy="34" r="16" fill="#2b2b2b"/></g><g fill="#fdf6e8"><circle cx="30" cy="62" r="6"/><circle cx="66" cy="66" r="6"/><circle cx="48" cy="34" r="6"/></g></svg>`
 };
 
 /* ---------- pancake shapes (top view) ---------- */
@@ -568,14 +635,28 @@ const ART = {
     s.insertAdjacentHTML('beforeend', `<path d="M36,52 Q60,44 84,52 Q86,58 80,57 L80,66 Q78,70 76,66 L76,57 Q60,60 46,57 L46,70 Q44,74 42,70 L42,57 Q34,57 36,52 Z" fill="#9c4a12" opacity=".9"/><rect x="50" y="40" width="20" height="10" rx="3" fill="#ffe680" stroke="#3b2a22" stroke-width="2"/>`);
     return s;
   },
-  shape: id => { const s = svgBox('0 0 120 100'); drawShape(s, id, 60, 54, 46, 36, '#e8ad62', 3); return s; }
+  shape: id => { const s = svgBox('0 0 120 100'); drawShape(s, id, 60, 54, 46, 36, '#e8ad62', 3); return s; },
+  pizza: () => svgBox('0 0 120 100', `
+    <ellipse cx="60" cy="58" rx="56" ry="38" fill="#dba36a" stroke="#3b2a22" stroke-width="3"/>
+    <ellipse cx="60" cy="54" rx="48" ry="32" fill="#e9bf72" stroke="#3b2a22" stroke-width="2.5"/>
+    <ellipse cx="60" cy="54" rx="40" ry="26" fill="#cf3b2b"/>
+    <ellipse cx="60" cy="54" rx="37" ry="23" fill="#f7d774"/>
+    <g stroke="#7a1f17" stroke-width="1.2"><circle cx="44" cy="48" r="6.5" fill="#c0392b"/><circle cx="72" cy="46" r="6.5" fill="#c0392b"/><circle cx="58" cy="64" r="6.5" fill="#c0392b"/><circle cx="80" cy="62" r="5.5" fill="#c0392b"/></g>
+    <g fill="#2b2b2b"><circle cx="60" cy="42" r="3"/><circle cx="40" cy="62" r="3"/></g>`)
 };
 
 /* ---------- the recipes ---------- */
-const CHOOSE = { kind: 'recipe', say: "Hi there, little chef! I'm Chef Grandpa Andy. What do you want to make today? Brownies or pancakes?", repeatSay: 'What do you want to make today? Brownies or pancakes?', hint: 'Tap the brownies or the pancakes!' };
+const CHOOSE = { kind: 'recipe', say: "Hi there, little chef! I'm Chef Grandpa Andy. What do you want to make today? Brownies, pancakes, or pizza?", repeatSay: 'What do you want to make today? Brownies, pancakes, or pizza?', hint: 'Tap the brownies, the pancakes, or the pizza!' };
 const RECIPE_CHOICES = [
   { id: 'brownies', label: 'Brownies', reply: 'Brownies! Yum!', art: ART.brownies },
-  { id: 'pancakes', label: 'Pancakes', reply: 'Pancakes! Yum!', art: ART.pancakes }
+  { id: 'pancakes', label: 'Pancakes', reply: 'Pancakes! Yum!', art: ART.pancakes },
+  { id: 'pizza', label: 'Pizza', reply: 'Pizza! Yum!', art: ART.pizza }
+];
+const PIZZA_TOPPINGS = [
+  { id: 'pepperoni', reply: 'Pepperoni!' },
+  { id: 'mushrooms', reply: 'Mushrooms!' },
+  { id: 'peppers', reply: 'Peppers!' },
+  { id: 'olives', reply: 'Olives!' }
 ];
 const SHAPES = [
   { id: 'circle', label: 'Circle pancake', reply: 'A circle! Great choice!', art: () => ART.shape('circle') },
@@ -584,7 +665,8 @@ const SHAPES = [
 ];
 const RECIPES = {
   brownies: {
-    id: 'brownies', from: '#f5cf63', to: '#6a3519',
+    id: 'brownies', from: '#f5cf63', to: '#6a3519', ding: 'Ding! The brownies are ready!',
+    wait: "Now we wait while they bake. Let's count together!",
     bites: ['Mmm!', 'Yummy!', 'Nom nom nom!', 'So chocolatey!'],
     finale: 'You did it! You are the best little chef. I love baking with you!',
     steps: [
@@ -618,6 +700,24 @@ const RECIPES = {
       { kind: 'add', item: 'syrup', to: 'plate', times: 3, rot: -120, say: 'Yummy syrup! Tap the syrup three times!', hint: 'Tap the syrup!', again: ['One!', 'Two!'], finishSay: 'Three!', sound: 'pour' },
       { kind: 'eat', say: 'Time to eat! Tap the pancakes to take a big bite!', hint: 'Tap the pancakes! Yum!' }
     ]
+  },
+  pizza: {
+    id: 'pizza', from: '#f5cf63', to: '#6a3519', ding: 'Ding! The pizza is ready!',
+    wait: "Now we wait while it bakes. Let's count together!",
+    bites: ['Mmm!', 'Yummy!', 'Nom nom nom!', 'So cheesy!'],
+    finale: 'You did it! You are the best little chef. I love cooking with you!',
+    steps: [
+      { kind: 'knead', times: 4, say: "First, let's knead the dough! Push, push, push! Tap the dough lots of times!", hint: 'Tap the dough to knead it!', keep: 'Squish! Keep kneading!' },
+      { kind: 'stretch', times: 4, say: "Now let's stretch it out flat. Tap the dough!", hint: 'Tap the dough to stretch it!' },
+      { kind: 'toss', times: 3, say: "Let's toss it up in the air like a real pizza chef! Tap the dough!", hint: 'Tap the dough to toss it!', again: ['Wheee!', 'Up, up, up!'], finishSay: 'Whoa, so high!' },
+      { kind: 'add', item: 'sauce', to: 'pizza', times: 1, rot: -100, say: 'Time for tomato sauce! Tap the sauce!', hint: 'Tap the sauce!', sound: 'pour' },
+      { kind: 'spread', times: 8, say: 'Spread the sauce around with the spoon. Tap the pizza lots and lots!', hint: 'Tap the pizza to spread the sauce!', keep: 'Round and round! Keep spreading!' },
+      { kind: 'add', item: 'cheese', to: 'pizza', times: 3, rot: -110, say: 'Sprinkle on the cheese! Tap the cheese three times!', hint: 'Tap the cheese!', again: ['One!', 'Two!'], finishSay: 'Three!' },
+      { kind: 'toppings', say: 'Now pick your toppings! Pepperoni, mushrooms, peppers, or olives. Tap the ones you like!', hint: 'Tap a topping for your pizza!', doneSay: "Looks delicious! Tap the green check when you're all done." },
+      { kind: 'bake', say: 'Into the oven it goes! Tap the oven!', hint: 'Tap the red oven!' },
+      { kind: 'slice', times: 3, say: "Let's cut it into slices! Tap the pizza to slice it!", hint: 'Tap the pizza to cut a slice!', again: ['Slice!'], finishSay: 'Slice!' },
+      { kind: 'eat', say: 'Time to eat! Tap a slice to take a big bite!', hint: 'Tap a slice of pizza! Yum!' }
+    ]
   }
 };
 const PRAISE = ['Great job!', 'Wonderful!', 'You are a super chef!', 'Perfect!', 'Way to go!', 'Ooh, yummy!', 'CATCHPHRASE', 'CATCHPHRASE'];
@@ -629,6 +729,10 @@ const COUNT = ['One!', 'Two!', 'Three!', 'Four!', 'Five!'];
 const progress = $('#progress'), choices = $('#choices');
 const skilletWrap = $('#skilletWrap'), skPan = $('#skPan'), plateWrap = $('#plateWrap');
 const stack = $('#stack'), plateTop = $('#plateTop'), syrupG = $('#syrupG'), butterG = $('#butterG');
+const pizzaWrap = $('#pizzaWrap'), pizzaSvg = $('#pizza'), doughToss = $('#doughToss'), ball = $('#ball'), lumps = $('#lumps');
+const discScale = $('#discScale'), pizzaBody = $('#pizzaBody'), crust = $('#crust'), sauceG = $('#sauceG'), meltG = $('#meltG');
+const cheeseG = $('#cheeseG'), topsG = $('#topsG'), cutsG = $('#cutsG'), sliceG = $('#sliceG'), pizzaSpoon = $('#pizzaSpoonInner');
+const eatHole = $('#eatHole'), sliceShape = $('#sliceShape');
 let pdots = [];
 function buildDots(n) {
   progress.innerHTML = '';
@@ -640,6 +744,7 @@ let recipe = null, STEPS = [CHOOSE];
 let stepIdx = -1, count = 0, busy = true, playing = false, lastAct = Date.now(), toppings = 0, eaten = 0, stirDist = 0, saidKeep = false;
 let batterFrom = '#f5cf63', batterTo = '#6a3519';
 let shape = 'circle', phase = '', cakesMade = 0, cakeG = null, syrupLevel = 0;
+let toppingsSeen = new Set(), sliceTaps = 0, sliceInner = null;
 function lerpColor(a, b, t) {
   const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   const A = p(a), B = p(b);
@@ -650,7 +755,7 @@ const sizzle = () => noise(1.4, .1, 3200, 'highpass');
 /* ---------- helpers ---------- */
 function setTargets(...els) {
   document.querySelectorAll('.target,.glowing').forEach(e => e.classList.remove('target', 'glowing'));
-  els.forEach(e => e && e.classList.add(e === panWrap ? 'glowing' : 'target'));
+  els.forEach(e => e && e.classList.add(e === panWrap || e === pizzaWrap ? 'glowing' : 'target'));
 }
 function nudge() {
   document.querySelectorAll('.target, .glowing, #doneBtn:not([hidden])').forEach(e => {
@@ -812,16 +917,36 @@ function nextStep(prefix) {
   const s = STEPS[stepIdx];
   doneBtn.hidden = true;
   bowlWrap.classList.remove('stirring');
+  pizzaWrap.classList.remove('spreading');
   items.innerHTML = '';
+  stage.dataset.step = s.kind;
   setTargets();
-  if (s.kind === 'recipe') {
+  if (s.kind === 'knead' || s.kind === 'stretch' || s.kind === 'toss' || s.kind === 'slice') {
+    stage.dataset.scene = 'pizzaonly';
+    if (s.kind === 'stretch') { ball.style.display = 'none'; discScale.style.display = ''; discScale.setAttribute('transform', scaleAbout(.45)); }
+    setTargets(pizzaWrap);
+  } else if (s.kind === 'spread') {
+    stage.dataset.scene = 'pizzaonly';
+    pizzaWrap.classList.add('spreading');
+    setTargets(pizzaWrap);
+  } else if (s.kind === 'toppings') {
+    stage.dataset.scene = 'pizza'; toppings = 0; toppingsSeen.clear();
+    const btns = PIZZA_TOPPINGS.map(t => {
+      const b = document.createElement('button');
+      b.className = 'item'; b.setAttribute('aria-label', t.id); b.innerHTML = ITEMS[t.id];
+      b.addEventListener('pointerdown', e => { e.preventDefault(); tapTopping(b, t); });
+      items.appendChild(b);
+      return b;
+    });
+    setTargets(...btns);
+  } else if (s.kind === 'recipe') {
     stage.dataset.scene = 'choose';
     renderChoices(RECIPE_CHOICES, pickRecipe);
   } else if (s.kind === 'shape') {
     stage.dataset.scene = 'choose';
     renderChoices(SHAPES, pickShape);
   } else if (s.kind === 'add') {
-    stage.dataset.scene = s.to === 'plate' ? 'plate' : 'bowl';
+    stage.dataset.scene = s.to === 'plate' ? 'plate' : s.to === 'pizza' ? 'pizza' : 'bowl';
     const b = document.createElement('button');
     b.className = 'item'; b.setAttribute('aria-label', s.item); b.innerHTML = ITEMS[s.item];
     b.addEventListener('pointerdown', e => { e.preventDefault(); tapItem(b, s); });
@@ -836,7 +961,7 @@ function nextStep(prefix) {
     stage.dataset.scene = 'pour';
     setTargets(bowlWrap);
   } else if (s.kind === 'bake') {
-    stage.dataset.scene = 'bake';
+    stage.dataset.scene = recipe.id === 'pizza' ? 'pizzabake' : 'bake';
     setTargets(ovenWrap);
   } else if (s.kind === 'griddle') {
     stage.dataset.scene = 'griddle';
@@ -848,6 +973,7 @@ function nextStep(prefix) {
   } else if (s.kind === 'eat') {
     eaten = 0;
     if (recipe.id === 'pancakes') { stage.dataset.scene = 'plate'; setTargets(plateWrap); }
+    else if (recipe.id === 'pizza') { stage.dataset.scene = 'pizzaonly'; sliceTaps = 0; sliceInner = null; setTargets(pizzaWrap); }
     else { stage.dataset.scene = 'pan'; setTargets(panWrap); }
   }
   lastAct = Date.now();
@@ -867,16 +993,16 @@ function finishStep(lineOverride) {
 function tapItem(btn, s) {
   if (busy || STEPS[stepIdx] !== s) return;
   busy = true;
-  const art = btn.querySelector('svg'), toPlate = s.to === 'plate';
+  const art = btn.querySelector('svg'), toPlate = s.to === 'plate', toPizza = s.to === 'pizza';
   if (s.sound === 'pour') sfx.pour();
   if (count + 1 >= s.times) { btn.classList.remove('target'); }
-  fly(art, toPlate ? plateWrap : bowlWrap, () => {
+  fly(art, toPlate ? plateWrap : toPizza ? pizzaWrap : bowlWrap, () => {
     if (s.sound === 'crack') sfx.crack(); else sfx.plop();
-    if (toPlate) plateAdd(s.item); else addToBowl(s.item);
+    if (toPlate) plateAdd(s.item); else if (toPizza) pizzaAdd(s.item); else addToBowl(s.item);
     count++;
     if (count >= s.times) { btn.style.visibility = 'hidden'; finishStep(); }
     else { busy = false; lastAct = Date.now(); say(s.again[(count - 1) % s.again.length]); }
-  }, { rot: s.rot, yFrac: toPlate ? .45 : .3 });
+  }, { rot: s.rot, yFrac: toPlate || toPizza ? .45 : .3 });
   if (count + 1 >= s.times) art.style.opacity = '.25';
 }
 
@@ -924,13 +1050,15 @@ function pour() {
 function bake() {
   busy = true; setTargets();
   sfx.plop();
-  fly(pan, ovenWrap, () => {
-    panWrap.style.visibility = 'hidden';
+  const isPizza = recipe.id === 'pizza', wrap = isPizza ? pizzaWrap : panWrap;
+  ovenPan.setAttribute('fill', isPizza ? '#e9b56a' : '#6a3519');
+  fly(isPizza ? pizzaSvg : pan, ovenWrap, () => {
+    wrap.style.visibility = 'hidden';
     ovenPan.setAttribute('opacity', '1');
     oven.classList.add('baking');
-    say("Now we wait while they bake. Let's count together!", () => later(() => countUp(0), 300));
+    say(recipe.wait, () => later(() => countUp(0), 300));
   }, { scale: .3, yFrac: .62 });
-  later(() => { panWrap.style.visibility = 'hidden'; }, 50);
+  later(() => { wrap.style.visibility = 'hidden'; }, 50);
 }
 function countUp(i) {
   tdots[i].classList.add('on'); sfx.tick();
@@ -940,12 +1068,13 @@ function ovenDone() {
   sfx.ding();
   oven.classList.remove('baking');
   ovenPan.setAttribute('opacity', '0');
-  buildPieces();
-  panWrap.style.visibility = '';
-  panWrap.animate([{ transform: 'scale(.4) translateX(60%)', opacity: 0 }, { transform: 'scale(1.06)', offset: .7 }, { transform: 'none', opacity: 1 }], { duration: 650, easing: 'ease-out' });
+  const isPizza = recipe.id === 'pizza', wrap = isPizza ? pizzaWrap : panWrap;
+  if (isPizza) bakePizza(); else buildPieces();
+  wrap.style.visibility = '';
+  wrap.animate([{ transform: 'scale(.4) translateX(60%)', opacity: 0 }, { transform: 'scale(1.06)', offset: .7 }, { transform: 'none', opacity: 1 }], { duration: 650, easing: 'ease-out' });
   pdots[stepIdx].classList.add('done');
   confetti(30);
-  later(() => nextStep('Ding! The brownies are ready!'), 500);
+  later(() => nextStep(recipe.ding), 500);
 }
 function buildPieces() {
   raw.getAnimations().forEach(a => a.cancel());
@@ -1075,6 +1204,169 @@ function flipCake() {
   }, reduce ? 800 : 2300);
 }
 
+/* pizza: knead, stretch, toss, sauce, spread, cheese, toppings, bake, slice, eat */
+const PCX = 150, PCY = 116;
+const scaleAbout = s => `translate(${PCX} ${PCY}) scale(${s}) translate(${-PCX} ${-PCY})`;
+function squish(g, dur = 260) {
+  g.style.transformBox = 'fill-box'; g.style.transformOrigin = 'center';
+  g.animate([{ transform: 'scale(1,1)' }, { transform: 'scale(1.16,.82)' }, { transform: 'scale(1,1)' }], { duration: dur, easing: 'ease-out' });
+}
+function stirSpoon(g, r) {
+  g.animate([
+    { transform: 'translate(0px,0px)' }, { transform: `translate(${r}px,4px)` }, { transform: 'translate(0px,12px)' },
+    { transform: `translate(${-r}px,4px)` }, { transform: 'translate(0px,0px)' }
+  ], { duration: 520, easing: 'linear' });
+}
+function pizzaAdd(item) {
+  if (item === 'sauce') {
+    sauceG.style.display = ''; sauceG.setAttribute('transform', scaleAbout(.3));
+  } else if (item === 'cheese') {
+    for (let i = 0; i < 26; i++) {
+      const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * .95;
+      const x = PCX + Math.cos(a) * 100 * r, y = PCY + Math.sin(a) * 66 * r;
+      el('rect', { x: x - 6, y: y - 1.6, width: 12, height: 3.2, rx: 1.6, fill: '#ffd54a', stroke: '#d9a520', 'stroke-width': .8, transform: `rotate(${R(0, 180)} ${x} ${y})` }, cheeseG);
+    }
+  }
+}
+function addPizzaTopping(id) {
+  for (let i = 0; i < 3; i++) {
+    const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * .85;
+    const g = el('g', { transform: `translate(${PCX + Math.cos(a) * 98 * r} ${PCY + Math.sin(a) * 64 * r})` }, topsG);
+    const p = el('g', {}, g);
+    if (id === 'pepperoni') {
+      el('circle', { r: 12, fill: '#c0392b', stroke: '#7a1f17', 'stroke-width': 1.5 }, p);
+      [[-4, -3], [4, 2], [-1, 5]].forEach(([cx, cy]) => el('circle', { cx, cy, r: 1.8, fill: '#8e2418' }, p));
+    } else if (id === 'mushrooms') {
+      el('path', { d: 'M-11,2 Q-11,-11 0,-11 Q11,-11 11,2 Z', fill: '#c9a27e', stroke: '#5e4630', 'stroke-width': 1.5 }, p);
+      el('rect', { x: -3.5, y: 1, width: 7, height: 9, rx: 2.5, fill: '#f3e6d2', stroke: '#5e4630', 'stroke-width': 1.5 }, p);
+    } else if (id === 'peppers') {
+      el('path', { d: 'M-10,5 Q-11,-9 0,-9 Q11,-9 10,5', fill: 'none', stroke: '#2f8a3a', 'stroke-width': 5.5, 'stroke-linecap': 'round' }, p);
+      el('path', { d: 'M-10,5 Q-11,-9 0,-9 Q11,-9 10,5', fill: 'none', stroke: '#47b955', 'stroke-width': 3, 'stroke-linecap': 'round' }, p);
+    } else {
+      el('circle', { r: 7, fill: '#2b2b2b' }, p);
+      el('circle', { r: 2.6, fill: '#f2c46a' }, p);
+    }
+    p.style.transformBox = 'fill-box'; p.style.transformOrigin = 'center';
+    p.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.3)' }, { transform: 'scale(1)' }], { duration: 320, delay: i * 70, fill: 'backwards' });
+  }
+}
+function tapTopping(btn, t) {
+  const s = STEPS[stepIdx];
+  if (!s || s.kind !== 'toppings' || toppings >= 24) return;
+  lastAct = Date.now();
+  sfx.pop();
+  btn.querySelector('svg').animate([{ transform: 'scale(1)' }, { transform: 'scale(.85)' }, { transform: 'scale(1)' }], { duration: 200 });
+  fly(btn.querySelector('svg'), pizzaWrap, () => {
+    sfx.plop(); addPizzaTopping(t.id);
+    if (STEPS[stepIdx] !== s || busy) return;
+    toppings++;
+    if (toppings === 6) { doneBtn.hidden = false; say(s.doneSay); }
+    else if (!toppingsSeen.has(t.id)) say(t.reply);
+    toppingsSeen.add(t.id);
+    if (toppings >= 24) { doneBtn.hidden = true; finishStep(); }
+  }, { rot: 40, yFrac: .45 });
+}
+function bakePizza() {
+  crust.setAttribute('fill', '#dfa458');
+  meltG.setAttribute('opacity', '1');
+  cheeseG.querySelectorAll('rect').forEach(r => { r.setAttribute('fill', '#fde08a'); r.setAttribute('stroke', '#efc75a'); });
+}
+const CUT_ANGLES = [0, 60, 120];
+function sliceCut() {
+  const s = STEPS[stepIdx];
+  busy = true;
+  const a = CUT_ANGLES[count] * Math.PI / 180, dx = Math.cos(a) * 138, dy = Math.sin(a) * 96, len = Math.hypot(dx, dy) * 2;
+  const ln = el('line', { x1: PCX - dx, y1: PCY - dy, x2: PCX + dx, y2: PCY + dy, stroke: '#6b2d14', 'stroke-width': 3.5, 'stroke-linecap': 'round' }, cutsG);
+  ln.style.strokeDasharray = len; ln.style.strokeDashoffset = len;
+  ln.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: reduce ? 100 : 450, fill: 'forwards' });
+  noise(.35, .25, 4000, 'highpass');
+  later(() => {
+    count++;
+    if (count >= s.times) finishStep();
+    else { busy = false; lastAct = Date.now(); say(s.again[0]); }
+  }, reduce ? 150 : 500);
+}
+function wedgePoints(k) {
+  const pts = [[PCX, PCY]];
+  for (const deg of [k * 60, k * 60 + 30, k * 60 + 60]) {
+    const a = deg * Math.PI / 180;
+    pts.push([PCX + Math.cos(a) * 134 * 1.7, PCY + Math.sin(a) * 93 * 1.7]);
+  }
+  return pts.map(p => p.join(',')).join(' ');
+}
+function eatSlice(e) {
+  sliceTaps++;
+  sfx.nom(); crumbs(e.clientX, e.clientY, '#e9b56a');
+  if (!sliceInner) {
+    const p = svgPoint(pizzaSvg, e);
+    let deg = Math.atan2((p.y - PCY) / 93, (p.x - PCX) / 134) * 180 / Math.PI;
+    if (deg < 0) deg += 360;
+    const k = Math.floor(deg / 60) % 6, pts = wedgePoints(k);
+    eatHole.setAttribute('points', pts); sliceShape.setAttribute('points', pts);
+    pizzaBody.setAttribute('mask', 'url(#eatMask)');
+    const clone = pizzaBody.cloneNode(true);
+    clone.removeAttribute('mask'); clone.removeAttribute('id');
+    clone.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+    sliceInner = el('g', { 'clip-path': 'url(#sliceClip)' }, sliceG);
+    sliceInner.appendChild(clone);
+    const mid = (k * 60 + 30) * Math.PI / 180;
+    sliceG.animate([{ transform: 'translate(0px,0px)' }, { transform: `translate(${Math.cos(mid) * 34}px,${Math.sin(mid) * 24 - 26}px)` }], { duration: 500, easing: 'ease-out', fill: 'forwards' });
+    say(pick(recipe.bites));
+  } else if (sliceTaps === 2) {
+    sliceInner.style.transformBox = 'fill-box'; sliceInner.style.transformOrigin = 'center';
+    sliceInner.animate([{ transform: 'scale(1)' }, { transform: 'scale(.6)' }], { duration: 250, fill: 'forwards' });
+    if (Math.random() < .7) say(pick(recipe.bites));
+  } else {
+    busy = true;
+    sliceInner.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' });
+    later(finale, 600);
+  }
+}
+function pizzaTap(e) {
+  const s = STEPS[stepIdx];
+  if (!s || busy) return;
+  lastAct = Date.now();
+  if (s.kind === 'knead') {
+    count++; squish(ball); crumbs(e.clientX, e.clientY, '#fffaf0'); sfx.plop();
+    lumps.style.opacity = String(Math.max(0, 1 - count / s.times));
+    if (count >= s.times) { busy = true; later(finishStep, 350); }
+    else if (count === Math.ceil(s.times / 2) && s.keep) say(s.keep);
+  } else if (s.kind === 'stretch') {
+    count++; sfx.swish(); crumbs(e.clientX, e.clientY, '#fffaf0');
+    discScale.setAttribute('transform', scaleAbout(.45 + .55 * count / s.times));
+    squish(pizzaBody, 220);
+    if (count >= s.times) { busy = true; later(finishStep, 350); }
+  } else if (s.kind === 'toss') {
+    busy = true; sfx.swish();
+    doughToss.style.transformBox = 'fill-box'; doughToss.style.transformOrigin = 'center';
+    doughToss.animate([
+      { transform: 'translateY(0px) rotate(0deg) scale(1)' },
+      { transform: 'translateY(-150px) rotate(200deg) scale(.9,.75)', offset: .5 },
+      { transform: 'translateY(0px) rotate(360deg) scale(1)' }
+    ], { duration: reduce ? 250 : 950, easing: 'ease-in-out' });
+    later(() => {
+      sfx.plop(); count++;
+      if (count >= s.times) finishStep();
+      else { busy = false; lastAct = Date.now(); say(s.again[(count - 1) % s.again.length]); }
+    }, reduce ? 260 : 960);
+  } else if (s.kind === 'spread') {
+    spreadTick();
+  } else if (s.kind === 'slice') {
+    sliceCut();
+  } else if (s.kind === 'eat') {
+    eatSlice(e);
+  }
+}
+function spreadTick() {
+  const s = STEPS[stepIdx];
+  if (busy || !s || s.kind !== 'spread') return;
+  count++; lastAct = Date.now(); sfx.swish();
+  stirSpoon(pizzaSpoon, 46);
+  sauceG.setAttribute('transform', scaleAbout(.3 + .7 * Math.min(1, count / s.times)));
+  if (count >= s.times) { busy = true; later(finishStep, 450); }
+  else if (count === 4 && s.keep) say(s.keep);
+}
+
 function finale() {
   if (pdots[stepIdx]) pdots[stepIdx].classList.add('done');
   setTargets();
@@ -1087,7 +1379,7 @@ function finale() {
 function promptFor(which) {
   const s = STEPS[stepIdx];
   if (!s) return null;
-  if (s.kind === 'decorate' && toppings >= 6) return "Tap the green check when you're all done!";
+  if ((s.kind === 'decorate' || s.kind === 'toppings') && toppings >= 6) return "Tap the green check when you're all done!";
   if (s.kind === 'griddle') {
     if (phase === 'flip') return which === 'hint' ? s.flipHint : s.flipSay;
     if (phase === 'pour' && cakesMade > 0 && which === 'say') return s.againSay;
@@ -1112,6 +1404,14 @@ function reset() {
   skPan.innerHTML = ''; stack.innerHTML = ''; syrupG.innerHTML = ''; butterG.innerHTML = '';
   plateTop.removeAttribute('transform'); plateTop.style.opacity = '';
   choices.innerHTML = '';
+  ball.style.display = ''; lumps.style.opacity = '1'; discScale.style.display = 'none';
+  sauceG.style.display = 'none'; meltG.setAttribute('opacity', '0'); crust.setAttribute('fill', '#f0d29a');
+  cheeseG.innerHTML = ''; topsG.innerHTML = ''; cutsG.innerHTML = ''; sliceG.innerHTML = '';
+  sliceG.getAnimations().forEach(a => a.cancel()); doughToss.getAnimations().forEach(a => a.cancel());
+  pizzaBody.removeAttribute('mask'); eatHole.setAttribute('points', ''); sliceShape.setAttribute('points', '');
+  pizzaWrap.style.visibility = ''; pizzaWrap.classList.remove('spreading');
+  sliceInner = null; sliceTaps = 0; toppingsSeen.clear();
+  delete stage.dataset.step;
   buildDots(0);
   items.innerHTML = ''; doneBtn.hidden = true;
   bowlWrap.classList.remove('stirring'); bowlWrap.dataset.tool = 'spoon';
@@ -1149,7 +1449,8 @@ $('#repeatBtn').addEventListener('click', () => {
   if (line && !busy) { say(line); nudge(); }
 });
 doneBtn.addEventListener('click', () => {
-  if (busy || STEPS[stepIdx]?.kind !== 'decorate') return;
+  const k = STEPS[stepIdx]?.kind;
+  if (busy || (k !== 'decorate' && k !== 'toppings')) return;
   doneBtn.hidden = true; finishStep();
 });
 
@@ -1177,6 +1478,16 @@ plateWrap.addEventListener('pointerdown', e => {
   const s = STEPS[stepIdx];
   if (!playing || busy || !s || s.kind !== 'eat' || recipe?.id !== 'pancakes') return;
   e.preventDefault(); lastAct = Date.now(); eatLayer(e);
+});
+pizzaWrap.addEventListener('pointerdown', e => {
+  if (!playing || recipe?.id !== 'pizza') return;
+  e.preventDefault(); pizzaTap(e);
+});
+pizzaWrap.addEventListener('pointermove', e => {
+  const s = STEPS[stepIdx];
+  if (!s || s.kind !== 'spread' || !(e.buttons || e.pointerType === 'touch')) return;
+  stirDist += Math.hypot(e.movementX || 0, e.movementY || 0);
+  if (stirDist > 140) { stirDist = 0; spreadTick(); }
 });
 pan.addEventListener('pointerdown', e => {
   const s = STEPS[stepIdx];
