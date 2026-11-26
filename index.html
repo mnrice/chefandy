@@ -58,11 +58,26 @@ button:focus-visible{outline:4px solid var(--cherry); outline-offset:3px}
 @keyframes pop{from{transform:scale(.85)}60%{transform:scale(1.04)}to{transform:scale(1)}}
 
 #stage{flex:1; position:relative; display:flex; align-items:flex-end; justify-content:center; gap:4vmin; padding-bottom:7vh; min-height:0}
-#items,#bowlWrap,#panWrap,#ovenWrap{display:none; position:relative}
+#items,#bowlWrap,#panWrap,#ovenWrap,#choices,#skilletWrap,#plateWrap{display:none; position:relative}
 #stage[data-scene=bowl] #items, #stage[data-scene=bowl] #bowlWrap,
 #stage[data-scene=pour] #bowlWrap, #stage[data-scene=pour] #panWrap,
 #stage[data-scene=bake] #panWrap, #stage[data-scene=bake] #ovenWrap,
-#stage[data-scene=pan] #panWrap{display:flex}
+#stage[data-scene=pan] #panWrap,
+#stage[data-scene=choose] #choices,
+#stage[data-scene=griddle] #bowlWrap, #stage[data-scene=griddle] #skilletWrap, #stage[data-scene=griddle] #plateWrap,
+#stage[data-scene=plate] #items, #stage[data-scene=plate] #plateWrap{display:flex}
+#stage[data-scene=griddle]{gap:2vmin}
+#stage[data-scene=griddle] #bowlWrap{width:clamp(88px,26vmin,220px)}
+#skilletWrap{width:clamp(150px,44vmin,380px); cursor:pointer}
+#plateWrap{width:clamp(88px,26vmin,220px); cursor:pointer}
+#stage[data-scene=plate] #plateWrap{width:clamp(200px,56vmin,440px)}
+#skilletWrap svg,#plateWrap svg{width:100%; height:auto; display:block; overflow:visible}
+#choices{gap:4vmin; flex-wrap:wrap; justify-content:center; align-items:flex-end; align-self:center}
+.choice{background:var(--paper); border:4px solid var(--ink); border-radius:24px; padding:10px; width:clamp(96px,30vmin,230px); box-shadow:0 6px 0 var(--ink); cursor:pointer; transition:opacity .3s}
+.choice svg{width:100%; height:auto; display:block; overflow:visible}
+.choice.picked{animation:none; transform:scale(1.08); background:var(--gold)}
+#choices.done .choice:not(.picked){opacity:.3}
+#bowlWrap[data-tool=whisk] #spoonShape, #bowlWrap[data-tool=spoon] #whiskShape{display:none}
 #items{gap:3vmin; align-items:flex-end}
 #bowlWrap{width:clamp(130px,42vmin,340px); cursor:pointer}
 #panWrap{width:clamp(150px,44vmin,400px)}
@@ -243,7 +258,12 @@ button:focus-visible{outline:4px solid var(--cherry); outline-offset:3px}
           </g>
           <g id="spoonG">
             <g id="spoonInner">
-              <rect x="95" y="-46" width="11" height="96" rx="5.5" fill="#c98b55" stroke="#3b2a22" stroke-width="3" transform="rotate(16 100 48)"/>
+              <g id="spoonShape"><rect x="95" y="-46" width="11" height="96" rx="5.5" fill="#c98b55" stroke="#3b2a22" stroke-width="3" transform="rotate(16 100 48)"/></g>
+              <g id="whiskShape" transform="rotate(16 100 48)" fill="none" stroke-linecap="round">
+                <rect x="95" y="-48" width="10" height="44" rx="5" fill="#e2463f" stroke="#3b2a22" stroke-width="3"/>
+                <path d="M100,-4 C84,8 84,40 100,50 C116,40 116,8 100,-4 Z" stroke="#3b2a22" stroke-width="5"/>
+                <path d="M100,-4 C84,8 84,40 100,50 C116,40 116,8 100,-4 Z M100,-4 C92,10 92,38 100,50 C108,38 108,10 100,-4 Z M100,-4 L100,50" stroke="#c7ced6" stroke-width="2.6"/>
+              </g>
               <ellipse id="spoonRing" cx="100" cy="49" rx="13" ry="4.5" fill="#f5cf63"/>
             </g>
           </g>
@@ -280,6 +300,28 @@ button:focus-visible{outline:4px solid var(--cherry); outline-offset:3px}
           <rect id="ovenPan" x="72" y="152" width="96" height="20" rx="5" fill="#6a3519" opacity="0"/>
           <rect id="glow" x="46" y="98" width="148" height="92" rx="10" fill="#ff9a3c"/>
           <rect x="10" y="10" width="220" height="210" rx="20" fill="none" stroke="#3b2a22" stroke-width="4"/>
+        </svg>
+      </div>
+
+      <div id="choices"></div>
+
+      <div id="skilletWrap" aria-label="Frying pan">
+        <svg id="skillet" viewBox="0 0 320 200">
+          <ellipse cx="130" cy="150" rx="122" ry="42" fill="#ff8a3c" opacity=".35"/>
+          <rect x="236" y="92" width="82" height="22" rx="11" fill="#3b2a22" transform="rotate(-8 236 103)"/>
+          <ellipse cx="130" cy="110" rx="122" ry="72" fill="#2d2f36" stroke="#3b2a22" stroke-width="4"/>
+          <ellipse cx="130" cy="106" rx="106" ry="60" fill="#4a4d57"/>
+          <path d="M60,80 Q90,62 130,60" stroke="#6b6f7b" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <g id="skPan"></g>
+        </svg>
+      </div>
+
+      <div id="plateWrap" aria-label="Plate">
+        <svg id="plate" viewBox="0 0 240 210">
+          <ellipse cx="120" cy="180" rx="112" ry="28" fill="#ffffff" stroke="#3b2a22" stroke-width="4"/>
+          <ellipse cx="120" cy="178" rx="80" ry="18" fill="#e6eef4"/>
+          <g id="stack"></g>
+          <g id="plateTop"><g id="syrupG"></g><g id="butterG"></g></g>
         </svg>
       </div>
 
@@ -465,7 +507,7 @@ function say(text, after) {
   setTimeout(end, spoke ? 2200 + full.length * 90 : 900 + full.length * 55);
 }
 
-/* ---------- the recipe ---------- */
+/* ---------- ingredients ---------- */
 const ITEMS = {
   egg: `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="56" rx="28" ry="36" fill="#fff4e2" stroke="#3b2a22" stroke-width="3"/><ellipse cx="40" cy="42" rx="7" ry="11" fill="#ffffff"/></svg>`,
   sugar: `<svg viewBox="0 0 100 100"><path d="M24,26 L76,26 L82,94 L18,94 Z" fill="#ff9fb8" stroke="#3b2a22" stroke-width="3" stroke-linejoin="round"/><path d="M24,26 L30,12 L70,12 L76,26" fill="#ffc4d3" stroke="#3b2a22" stroke-width="3" stroke-linejoin="round"/><rect x="28" y="48" width="44" height="26" rx="6" fill="#ffffff" stroke="#3b2a22" stroke-width="2.5"/><text x="50" y="66" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="12" fill="#e2463f">SUGAR</text></svg>`,
@@ -474,39 +516,126 @@ const ITEMS = {
   flour: `<svg viewBox="0 0 100 100"><path d="M22,30 Q18,94 28,94 L72,94 Q82,94 78,30 Z" fill="#f7f3ea" stroke="#3b2a22" stroke-width="3" stroke-linejoin="round"/><path d="M22,30 Q30,14 38,24 Q46,10 54,24 Q62,10 70,22 Q80,16 78,30 Z" fill="#efe6d4" stroke="#3b2a22" stroke-width="3" stroke-linejoin="round"/><text x="50" y="62" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="13" fill="#c07a3e">FLOUR</text><path d="M50,84 L50,70 M50,74 L44,70 M50,78 L44,74 M50,74 L56,70 M50,78 L56,74" stroke="#d6a25a" stroke-width="2.5" stroke-linecap="round"/></svg>`,
   chips: `<svg viewBox="0 0 100 100"><path d="M12,56 Q16,92 50,92 Q84,92 88,56 Z" fill="#ffd23f" stroke="#3b2a22" stroke-width="3" stroke-linejoin="round"/>${
     [[30,52],[44,46],[58,48],[70,54],[38,56],[52,56],[64,58],[50,38],[26,58],[76,58]].map(([x,y]) => `<path d="${drop(x,y,1.5)}" fill="#3a1d0c" stroke="#1f0f06" stroke-width="1.5"/>`).join('')
-  }<ellipse cx="50" cy="56" rx="38" ry="5" fill="none" stroke="#3b2a22" stroke-width="3"/></svg>`
+  }<ellipse cx="50" cy="56" rx="38" ry="5" fill="none" stroke="#3b2a22" stroke-width="3"/></svg>`,
+  milk: `<svg viewBox="0 0 100 100"><path d="M28,34 L50,16 L72,34 L72,94 L28,94 Z" fill="#ffffff" stroke="#3b2a22" stroke-width="3" stroke-linejoin="round"/><path d="M28,34 L72,34" stroke="#3b2a22" stroke-width="3"/><rect x="29.5" y="50" width="41" height="26" fill="#5aa9e6"/><text x="50" y="68" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="13" fill="#ffffff">MILK</text><rect x="44" y="8" width="12" height="10" rx="2" fill="#5aa9e6" stroke="#3b2a22" stroke-width="2.5"/></svg>`,
+  syrup: `<svg viewBox="0 0 100 100"><path d="M40,12 L60,12 L60,24 Q78,32 76,52 L76,88 Q76,95 68,95 L32,95 Q24,95 24,88 L24,52 Q22,32 40,24 Z" fill="#b5651d" stroke="#3b2a22" stroke-width="3" stroke-linejoin="round"/><rect x="37" y="3" width="26" height="12" rx="3" fill="#e2463f" stroke="#3b2a22" stroke-width="2.5"/><rect x="30" y="54" width="40" height="24" rx="5" fill="#f6e6cf"/><text x="50" y="70" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="11" fill="#8a4513">SYRUP</text><path d="M32,40 Q35,32 42,28" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".55"/></svg>`
 };
 
-const STEPS = [
-  { kind: 'add', item: 'egg', times: 2, rot: 220, say: "First, let's crack two eggs. Tap the egg!", hint: 'Tap the egg!', again: ['Crack! One more egg!'], sound: 'crack' },
-  { kind: 'add', item: 'sugar', times: 1, rot: -70, say: 'Now pour in the sugar. Tap the pink sugar bag!', hint: 'Tap the sugar!', sound: 'pour' },
-  { kind: 'add', item: 'butter', times: 1, rot: 30, say: 'Next comes the melty butter. Tap the butter!', hint: 'Tap the butter!' },
-  { kind: 'add', item: 'cocoa', times: 1, rot: -80, say: 'Here comes the chocolate! Tap the cocoa!', hint: 'Tap the cocoa!', sound: 'pour' },
-  { kind: 'add', item: 'flour', times: 1, rot: -70, say: 'Now a scoop of flour. Tap the flour bag!', hint: 'Tap the flour!', sound: 'pour' },
-  { kind: 'stir', times: 10, say: 'Time to stir! Tap the bowl lots and lots!', hint: 'Stir, stir, stir! Tap the bowl!' },
-  { kind: 'add', item: 'chips', times: 3, rot: -60, say: 'Chocolate chips! Tap the chips three times!', hint: 'Tap the chocolate chips!', again: ['One!', 'Two!'], finishSay: 'Three!' },
-  { kind: 'pour', say: "Let's pour it into the pan. Tap the bowl!", hint: 'Tap the bowl!' },
-  { kind: 'bake', say: 'Into the oven it goes! Tap the oven!', hint: 'Tap the red oven!' },
-  { kind: 'decorate', say: "Let's decorate! Tap the brownies to add sprinkles!", hint: 'Tap the brownies for sprinkles!' },
-  { kind: 'eat', say: 'Time to eat! Tap a brownie to take a big bite!', hint: 'Tap a brownie! Yum!' }
+/* ---------- pancake shapes (top view) ---------- */
+const ellD = (cx, cy, rx, ry) => `M${cx - rx},${cy} a${rx},${ry} 0 1,0 ${2 * rx},0 a${rx},${ry} 0 1,0 ${-2 * rx},0 Z`;
+function shapeGeo(shape, cx, cy, rx, ry) {
+  if (shape === 'o') return [['path', { d: ellD(cx, cy, rx, ry) + ' ' + ellD(cx, cy, rx * .4, ry * .4) }]];
+  if (shape === 'mickey') return [
+    ['ellipse', { cx, cy: cy + ry * .18, rx: rx * .78, ry: ry * .78 }],
+    ['ellipse', { cx: cx - rx * .7, cy: cy - ry * .6, rx: rx * .42, ry: ry * .42 }],
+    ['ellipse', { cx: cx + rx * .7, cy: cy - ry * .6, rx: rx * .42, ry: ry * .42 }]
+  ];
+  return [['ellipse', { cx, cy, rx, ry }]];
+}
+// Outline first (ink, fattened by the stroke), then the fill on top, so overlapping parts read as one shape.
+function drawShape(parent, shape, cx, cy, rx, ry, fill, sw = 3) {
+  const g = el('g', {}, parent), geo = shapeGeo(shape, cx, cy, rx, ry);
+  geo.forEach(([t, a]) => el(t, { ...a, fill: '#3b2a22', stroke: '#3b2a22', 'stroke-width': sw * 2, 'fill-rule': 'evenodd' }, g));
+  geo.forEach(([t, a]) => el(t, { ...a, fill, 'fill-rule': 'evenodd', class: 'f' }, g));
+  return g;
+}
+function svgBox(vb, inner = '') {
+  const s = document.createElementNS(NS, 'svg');
+  s.setAttribute('viewBox', vb); s.setAttribute('aria-hidden', 'true'); s.innerHTML = inner;
+  return s;
+}
+const ART = {
+  brownies: () => svgBox('0 0 120 100', `
+    <ellipse cx="60" cy="82" rx="54" ry="13" fill="#ffffff" stroke="#3b2a22" stroke-width="3"/>
+    <g stroke="#2a1408" stroke-width="2.5" stroke-linejoin="round">
+      <polygon points="14,58 52,58 52,80 14,80" fill="#4e2714"/><polygon points="14,58 26,48 64,48 52,58" fill="#6b3a1f"/><polygon points="52,58 64,48 64,70 52,80" fill="#3a1c0e"/>
+      <polygon points="56,52 94,52 94,74 56,74" fill="#4e2714"/><polygon points="56,52 68,42 106,42 94,52" fill="#6b3a1f"/><polygon points="94,52 106,42 106,64 94,74" fill="#3a1c0e"/>
+    </g>
+    <g><rect x="28" y="50" width="7" height="2.6" rx="1.3" fill="#ff5d8f" transform="rotate(20 31 51)"/><rect x="40" y="52" width="7" height="2.6" rx="1.3" fill="#ffd23f"/><rect x="72" y="45" width="7" height="2.6" rx="1.3" fill="#3ec1d3" transform="rotate(-25 75 46)"/><rect x="84" y="46" width="7" height="2.6" rx="1.3" fill="#9b5de5" transform="rotate(35 87 47)"/><path d="M78,49 C75,46 73,44 74,42 C75,40 77,41 78,42.5 C79,41 81,40 82,42 C83,44 81,46 78,49 Z" fill="#ff4f79"/></g>`),
+  pancakes: () => {
+    const s = svgBox('0 0 120 100', `<ellipse cx="60" cy="84" rx="54" ry="13" fill="#ffffff" stroke="#3b2a22" stroke-width="3"/>`);
+    for (let i = 0; i < 3; i++) { drawShape(s, 'circle', 60, 76 - i * 12 + 6, 42, 12, '#c27b3a', 2); drawShape(s, 'circle', 60, 76 - i * 12, 42, 12, '#e8ad62', 2); }
+    s.insertAdjacentHTML('beforeend', `<path d="M36,52 Q60,44 84,52 Q86,58 80,57 L80,66 Q78,70 76,66 L76,57 Q60,60 46,57 L46,70 Q44,74 42,70 L42,57 Q34,57 36,52 Z" fill="#9c4a12" opacity=".9"/><rect x="50" y="40" width="20" height="10" rx="3" fill="#ffe680" stroke="#3b2a22" stroke-width="2"/>`);
+    return s;
+  },
+  shape: id => { const s = svgBox('0 0 120 100'); drawShape(s, id, 60, 54, 46, 36, '#e8ad62', 3); return s; }
+};
+
+/* ---------- the recipes ---------- */
+const CHOOSE = { kind: 'recipe', say: "Hi there, little chef! I'm Chef Grandpa Andy. What do you want to make today? Brownies or pancakes?", repeatSay: 'What do you want to make today? Brownies or pancakes?', hint: 'Tap the brownies or the pancakes!' };
+const RECIPE_CHOICES = [
+  { id: 'brownies', label: 'Brownies', reply: 'Brownies! Yum!', art: ART.brownies },
+  { id: 'pancakes', label: 'Pancakes', reply: 'Pancakes! Yum!', art: ART.pancakes }
 ];
+const SHAPES = [
+  { id: 'circle', label: 'Circle pancake', reply: 'A circle! Great choice!', art: () => ART.shape('circle') },
+  { id: 'o', label: 'O pancake', reply: 'An O! Great choice!', art: () => ART.shape('o') },
+  { id: 'mickey', label: 'Mickey Mouse pancake', reply: 'Mickey Mouse! Great choice!', art: () => ART.shape('mickey') }
+];
+const RECIPES = {
+  brownies: {
+    id: 'brownies', from: '#f5cf63', to: '#6a3519',
+    bites: ['Mmm!', 'Yummy!', 'Nom nom nom!', 'So chocolatey!'],
+    finale: 'You did it! You are the best little chef. I love baking with you!',
+    steps: [
+      { kind: 'add', item: 'egg', times: 2, rot: 220, say: "First, let's crack two eggs. Tap the egg!", hint: 'Tap the egg!', again: ['Crack! One more egg!'], sound: 'crack' },
+      { kind: 'add', item: 'sugar', times: 1, rot: -70, say: 'Now pour in the sugar. Tap the pink sugar bag!', hint: 'Tap the sugar!', sound: 'pour' },
+      { kind: 'add', item: 'butter', times: 1, rot: 30, say: 'Next comes the melty butter. Tap the butter!', hint: 'Tap the butter!' },
+      { kind: 'add', item: 'cocoa', times: 1, rot: -80, say: 'Here comes the chocolate! Tap the cocoa!', hint: 'Tap the cocoa!', sound: 'pour' },
+      { kind: 'add', item: 'flour', times: 1, rot: -70, say: 'Now a scoop of flour. Tap the flour bag!', hint: 'Tap the flour!', sound: 'pour' },
+      { kind: 'stir', tool: 'spoon', times: 10, say: 'Time to stir! Tap the bowl lots and lots!', hint: 'Stir, stir, stir! Tap the bowl!', keep: 'Keep stirring! Round and round!' },
+      { kind: 'add', item: 'chips', times: 3, rot: -60, say: 'Chocolate chips! Tap the chips three times!', hint: 'Tap the chocolate chips!', again: ['One!', 'Two!'], finishSay: 'Three!' },
+      { kind: 'pour', say: "Let's pour it into the pan. Tap the bowl!", hint: 'Tap the bowl!' },
+      { kind: 'bake', say: 'Into the oven it goes! Tap the oven!', hint: 'Tap the red oven!' },
+      { kind: 'decorate', say: "Let's decorate! Tap the brownies to add sprinkles!", hint: 'Tap the brownies for sprinkles!' },
+      { kind: 'eat', say: 'Time to eat! Tap a brownie to take a big bite!', hint: 'Tap a brownie! Yum!' }
+    ]
+  },
+  pancakes: {
+    id: 'pancakes', from: '#fbf3df', to: '#f0cf86',
+    bites: ['Mmm!', 'Yummy!', 'Nom nom nom!', 'So fluffy!'],
+    finale: 'You did it! You are the best little chef. I love cooking with you!',
+    steps: [
+      { kind: 'add', item: 'flour', times: 1, rot: -70, say: 'First, a big scoop of flour. Tap the flour bag!', hint: 'Tap the flour!', sound: 'pour' },
+      { kind: 'add', item: 'sugar', times: 1, rot: -70, say: 'Now a little bit of sugar. Tap the pink sugar bag!', hint: 'Tap the sugar!', sound: 'pour' },
+      { kind: 'add', item: 'egg', times: 1, rot: 220, say: 'Crack an egg! Tap the egg!', hint: 'Tap the egg!', sound: 'crack' },
+      { kind: 'add', item: 'milk', times: 1, rot: -80, say: 'Pour in the milk. Tap the milk!', hint: 'Tap the milk!', sound: 'pour' },
+      { kind: 'add', item: 'butter', times: 1, rot: 30, say: 'And some melty butter. Tap the butter!', hint: 'Tap the butter!' },
+      { kind: 'stir', tool: 'whisk', times: 10, say: 'Time to whisk! Tap the bowl lots and lots!', hint: 'Whisk, whisk, whisk! Tap the bowl!', keep: 'Keep whisking! Round and round!' },
+      { kind: 'shape', say: 'What shape pancakes should we make? A circle, an O, or Mickey Mouse?', hint: 'Tap a pancake shape!' },
+      { kind: 'griddle', say: "Let's pour the batter in the hot pan. Tap the bowl!", hint: 'Tap the bowl!', againSay: "Let's make another one! Tap the bowl!", flipSay: 'Look at the bubbles! Time to flip! Tap the pancake!', flipHint: 'Tap the pancake to flip it!' },
+      { kind: 'add', item: 'butter', to: 'plate', times: 1, rot: 30, say: 'Now a pat of butter on top. Tap the butter!', hint: 'Tap the butter!' },
+      { kind: 'add', item: 'syrup', to: 'plate', times: 3, rot: -120, say: 'Yummy syrup! Tap the syrup three times!', hint: 'Tap the syrup!', again: ['One!', 'Two!'], finishSay: 'Three!', sound: 'pour' },
+      { kind: 'eat', say: 'Time to eat! Tap the pancakes to take a big bite!', hint: 'Tap the pancakes! Yum!' }
+    ]
+  }
+};
 const PRAISE = ['Great job!', 'Wonderful!', 'You are a super chef!', 'Perfect!', 'Way to go!', 'Ooh, yummy!', 'CATCHPHRASE', 'CATCHPHRASE'];
 // Grandpa's catchphrases take turns: Candy Gram, then Land Shark, then Candy Gram...
 let catchIdx = 0;
 const catchphrase = () => ['Candy Gram!', 'Land Shark!'][catchIdx++ % 2];
 const COUNT = ['One!', 'Two!', 'Three!', 'Four!', 'Five!'];
 
-const progress = $('#progress');
-STEPS.forEach(() => { const d = document.createElement('span'); d.className = 'pdot'; progress.appendChild(d); });
-const pdots = [...progress.children];
+const progress = $('#progress'), choices = $('#choices');
+const skilletWrap = $('#skilletWrap'), skPan = $('#skPan'), plateWrap = $('#plateWrap');
+const stack = $('#stack'), plateTop = $('#plateTop'), syrupG = $('#syrupG'), butterG = $('#butterG');
+let pdots = [];
+function buildDots(n) {
+  progress.innerHTML = '';
+  for (let i = 0; i < n; i++) { const d = document.createElement('span'); d.className = 'pdot'; progress.appendChild(d); }
+  pdots = [...progress.children];
+}
 
+let recipe = null, STEPS = [CHOOSE];
 let stepIdx = -1, count = 0, busy = true, playing = false, lastAct = Date.now(), toppings = 0, eaten = 0, stirDist = 0, saidKeep = false;
-const BATTER_START = '#f5cf63', BATTER_END = '#6a3519';
+let batterFrom = '#f5cf63', batterTo = '#6a3519';
+let shape = 'circle', phase = '', cakesMade = 0, cakeG = null, syrupLevel = 0;
 function lerpColor(a, b, t) {
   const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   const A = p(a), B = p(b);
   return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join('');
 }
+const sizzle = () => noise(1.4, .1, 3200, 'highpass');
 
 /* ---------- helpers ---------- */
 function setTargets(...els) {
@@ -548,6 +677,19 @@ function confetti(n) {
     ], { duration: 1200 + Math.random() * 900, easing: 'cubic-bezier(.2,.7,.4,1)' }).onfinish = () => d.remove();
   }
 }
+function crumbs(cx, cy, color) {
+  for (let i = 0; i < 8; i++) {
+    const d = document.createElement('i');
+    d.className = 'confetti'; d.style.background = color; d.style.width = d.style.height = '7px'; d.style.borderRadius = '50%';
+    d.style.left = cx + 'px'; d.style.top = cy + 'px';
+    document.body.appendChild(d);
+    d.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${R(-60, 60)}px,${R(30, 90)}px)`, opacity: 0 }], { duration: 600 }).onfinish = () => d.remove();
+  }
+}
+function svgPoint(svg, e) {
+  const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+  return p.matrixTransform(svg.getScreenCTM().inverse());
+}
 
 /* ---------- bowl contents ---------- */
 function addToBowl(item) {
@@ -565,22 +707,111 @@ function addToBowl(item) {
       el('ellipse', { cx: 100, cy: 47, rx: 36, ry: 10, fill: '#6b3a1f' }, blobs);
       el('ellipse', { cx: R(60, 80), cy: R(40, 50), rx: 10, ry: 4, fill: '#6b3a1f' }, blobs); break;
     case 'flour':
-      el('ellipse', { cx: R(84, 116), cy: R(40, 48), rx: 28, ry: 8, fill: '#fbf8f1' }, blobs);
+      el('ellipse', { cx: R(84, 116), cy: R(40, 48), rx: 28, ry: 8, fill: '#ffffff' }, blobs);
       for (let i = 0; i < 10; i++) el('circle', { cx: R(50, 150), cy: R(36, 56), r: 1.8, fill: '#ffffff' }, blobs); break;
+    case 'milk':
+      el('ellipse', { cx: R(84, 116), cy: R(42, 50), rx: 34, ry: 10, fill: '#ffffff', opacity: .9 }, blobs); break;
     case 'chips':
       for (let i = 0; i < 7; i++) el('path', { d: drop(R(36, 164), R(36, 58), .9), fill: '#2e170b' }, bowlChips); break;
   }
 }
 
+/* ---------- plate (pancake stack) ---------- */
+const LAYER_Y = i => 166 - i * 16;
+function topY() { return LAYER_Y(Math.max(0, stack.children.length - 1)); }
+const toppingX = () => shape === 'o' ? 76 : 120;
+function addLayer() {
+  const i = stack.children.length, y = LAYER_Y(i);
+  const g = el('g', { class: 'layer' }, stack);
+  g.dataset.y = y; g.dataset.bites = 0;
+  drawShape(g, shape, 120, y + 9, 76, 22, '#c27b3a');
+  drawShape(g, shape, 120, y, 76, 22, '#e8ad62');
+  g.animate([{ transform: 'translateY(-70px)', opacity: 0 }, { transform: 'translateY(4px)', opacity: 1, offset: .8 }, { transform: 'none' }], { duration: 450, easing: 'ease-in' });
+}
+function plateAdd(item) {
+  const y = topY(), x = toppingX();
+  if (item === 'butter') {
+    const g = el('g', {}, butterG);
+    el('rect', { x: x - 15, y: y - 13, width: 30, height: 15, rx: 4, fill: '#ffe680', stroke: '#3b2a22', 'stroke-width': 2.5 }, g);
+    el('rect', { x: x - 10, y: y - 10, width: 12, height: 3, rx: 1.5, fill: '#ffffff', opacity: .7 }, g);
+  } else if (item === 'syrup') {
+    syrupLevel++;
+    const k = syrupLevel, g = el('g', {}, syrupG);
+    el('ellipse', { cx: x, cy: y, rx: 14 + k * 11, ry: 5 + k * 3, fill: '#9c4a12', opacity: .85 }, g);
+    [-1, 1].forEach(side => {
+      const dx = side * (14 + k * 11) * .8, front = y + (5 + k * 3) * .6;
+      el('path', { d: `M${x + dx},${front} L${x + dx},${front + 16 + k * 8}`, stroke: '#9c4a12', 'stroke-width': 7, 'stroke-linecap': 'round', opacity: .9 }, g);
+    });
+  }
+}
+function eatLayer(e) {
+  const layers = [...stack.querySelectorAll('.layer:not([data-gone])')];
+  const top = layers[layers.length - 1];
+  if (!top) return;
+  const bites = +top.dataset.bites + 1, y = +top.dataset.y;
+  top.dataset.bites = bites;
+  sfx.nom(); crumbs(e.clientX, e.clientY, '#c27b3a');
+  if (bites === 1) {
+    top.setAttribute('transform', `translate(120 ${y}) scale(.78) translate(-120 ${-y})`);
+    if (Math.random() < .6) say(pick(recipe.bites));
+  } else {
+    top.dataset.gone = '1';
+    top.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300 }).onfinish = () => top.remove();
+    const left = layers.length - 1;
+    plateTop.setAttribute('transform', `translate(0 ${(3 - left) * 16})`);
+    if (left <= 0) {
+      plateTop.style.opacity = '0';
+      busy = true; later(finale, 500);
+    }
+  }
+}
+
 /* ---------- step flow ---------- */
+function renderChoices(list, onPick) {
+  choices.innerHTML = ''; choices.classList.remove('done');
+  list.forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'choice target'; b.setAttribute('aria-label', c.label);
+    b.appendChild(c.art());
+    b.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      if (busy) return;
+      busy = true; sfx.pop();
+      choices.classList.add('done'); b.classList.add('picked');
+      document.querySelectorAll('.choice').forEach(x => x.classList.remove('target'));
+      onPick(c);
+    });
+    choices.appendChild(b);
+  });
+}
+function pickRecipe(c) {
+  recipe = RECIPES[c.id]; STEPS = recipe.steps; stepIdx = -1;
+  batterFrom = recipe.from; batterTo = recipe.to;
+  batter.setAttribute('fill', batterFrom); spoonRing.setAttribute('fill', batterFrom);
+  buildDots(STEPS.length);
+  sfx.yay(); confetti(20);
+  later(() => nextStep(c.reply), 500);
+}
+function pickShape(c) {
+  shape = c.id;
+  finishStep(c.reply);
+}
+
 function nextStep(prefix) {
   stepIdx++; count = 0; hintsGiven = 0; busy = false; stirDist = 0; saidKeep = false;
   const s = STEPS[stepIdx];
   doneBtn.hidden = true;
   bowlWrap.classList.remove('stirring');
   items.innerHTML = '';
-  if (s.kind === 'add') {
-    stage.dataset.scene = 'bowl';
+  setTargets();
+  if (s.kind === 'recipe') {
+    stage.dataset.scene = 'choose';
+    renderChoices(RECIPE_CHOICES, pickRecipe);
+  } else if (s.kind === 'shape') {
+    stage.dataset.scene = 'choose';
+    renderChoices(SHAPES, pickShape);
+  } else if (s.kind === 'add') {
+    stage.dataset.scene = s.to === 'plate' ? 'plate' : 'bowl';
     const b = document.createElement('button');
     b.className = 'item'; b.setAttribute('aria-label', s.item); b.innerHTML = ITEMS[s.item];
     b.addEventListener('pointerdown', e => { e.preventDefault(); tapItem(b, s); });
@@ -588,6 +819,7 @@ function nextStep(prefix) {
     setTargets(b);
   } else if (s.kind === 'stir') {
     stage.dataset.scene = 'bowl';
+    bowlWrap.dataset.tool = s.tool || 'spoon';
     bowlWrap.classList.add('stirring');
     setTargets(bowlWrap);
   } else if (s.kind === 'pour') {
@@ -596,23 +828,28 @@ function nextStep(prefix) {
   } else if (s.kind === 'bake') {
     stage.dataset.scene = 'bake';
     setTargets(ovenWrap);
+  } else if (s.kind === 'griddle') {
+    stage.dataset.scene = 'griddle';
+    phase = 'pour'; cakesMade = 0;
+    setTargets(bowlWrap);
   } else if (s.kind === 'decorate') {
     stage.dataset.scene = 'pan'; toppings = 0;
     setTargets(panWrap);
   } else if (s.kind === 'eat') {
-    stage.dataset.scene = 'pan'; eaten = 0;
-    setTargets(panWrap);
+    eaten = 0;
+    if (recipe.id === 'pancakes') { stage.dataset.scene = 'plate'; setTargets(plateWrap); }
+    else { stage.dataset.scene = 'pan'; setTargets(panWrap); }
   }
   lastAct = Date.now();
   say([].concat(prefix || [], s.say));
 }
-function finishStep() {
+function finishStep(lineOverride) {
   busy = true;
   setTargets();
-  pdots[stepIdx].classList.add('done');
+  if (pdots[stepIdx]) pdots[stepIdx].classList.add('done');
   sfx.yay(); confetti(26);
   const fs = STEPS[stepIdx].finishSay;
-  let line = fs ? [fs, catchphrase()] : pick(PRAISE);
+  let line = lineOverride || (fs ? [fs, catchphrase()] : pick(PRAISE));
   if (line === 'CATCHPHRASE') line = catchphrase();
   later(() => nextStep(line), 450);
 }
@@ -620,16 +857,16 @@ function finishStep() {
 function tapItem(btn, s) {
   if (busy || STEPS[stepIdx] !== s) return;
   busy = true;
-  const art = btn.querySelector('svg');
+  const art = btn.querySelector('svg'), toPlate = s.to === 'plate';
   if (s.sound === 'pour') sfx.pour();
   if (count + 1 >= s.times) { btn.classList.remove('target'); }
-  fly(art, bowlWrap, () => {
+  fly(art, toPlate ? plateWrap : bowlWrap, () => {
     if (s.sound === 'crack') sfx.crack(); else sfx.plop();
-    addToBowl(s.item);
+    if (toPlate) plateAdd(s.item); else addToBowl(s.item);
     count++;
     if (count >= s.times) { btn.style.visibility = 'hidden'; finishStep(); }
     else { busy = false; lastAct = Date.now(); say(s.again[(count - 1) % s.again.length]); }
-  }, { rot: s.rot });
+  }, { rot: s.rot, yFrac: toPlate ? .45 : .3 });
   if (count + 1 >= s.times) art.style.opacity = '.25';
 }
 
@@ -646,14 +883,15 @@ function stirTick() {
     { transform: 'translate(0px,0px)' }
   ], { duration: 520, easing: 'linear' });
   const t = Math.min(1, count / s.times);
-  const col = lerpColor(BATTER_START, BATTER_END, t);
+  const col = lerpColor(batterFrom, batterTo, t);
   batter.setAttribute('fill', col);
   spoonRing.setAttribute('fill', col);
   blobs.style.opacity = String(1 - t);
   if (count >= s.times) { later(finishStep, 450); busy = true; }
-  else if (count === 5 && !saidKeep) { saidKeep = true; say('Keep stirring! Round and round!'); }
+  else if (count === 5 && !saidKeep && s.keep) { saidKeep = true; say(s.keep); }
 }
 
+/* brownies: pour, bake, decorate, eat */
 function pour() {
   busy = true; setTargets();
   sfx.pour();
@@ -673,12 +911,10 @@ function pour() {
   }, reduce ? 150 : 800);
   later(finishStep, reduce ? 500 : 1900);
 }
-
 function bake() {
   busy = true; setTargets();
   sfx.plop();
-  const panArt = pan;
-  fly(panArt, ovenWrap, () => {
+  fly(pan, ovenWrap, () => {
     panWrap.style.visibility = 'hidden';
     ovenPan.setAttribute('opacity', '1');
     oven.classList.add('baking');
@@ -701,7 +937,6 @@ function ovenDone() {
   confetti(30);
   later(() => nextStep('Ding! The brownies are ready!'), 500);
 }
-
 function buildPieces() {
   raw.getAnimations().forEach(a => a.cancel());
   raw.setAttribute('opacity', '0');
@@ -719,10 +954,6 @@ function buildPieces() {
     for (let i = 0; i < 3; i++) el('path', { d: drop(x + R(14, 70), y + R(14, 56), .9), fill: '#26110a' }, g);
     el('g', { class: 'tops' }, g);
   }
-}
-function svgPoint(svg, e) {
-  const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
-  return p.matrixTransform(svg.getScreenCTM().inverse());
 }
 const TOP_KINDS = ['sprinkles', 'heart', 'sprinkles', 'star', 'dot'];
 function addTopping(e) {
@@ -755,11 +986,11 @@ function eatPiece(e) {
   const x = +piece.dataset.x, y = +piece.dataset.y, bites = +piece.dataset.bites + 1;
   piece.dataset.bites = bites;
   sfx.nom();
-  crumbs(e.clientX, e.clientY);
+  crumbs(e.clientX, e.clientY, '#4e2714');
   if (bites === 1) {
     const g = el('g', { 'clip-path': `url(#pieceClip${piece.dataset.i})` }, piece);
     [[x + 80, y + 12, 15], [x + 64, y + 4, 11], [x + 84, y + 30, 11]].forEach(([cx, cy, rr]) => el('circle', { cx, cy, r: rr, fill: '#98a2ad' }, g));
-    if (Math.random() < .6) say(pick(['Mmm!', 'Yummy!', 'Nom nom nom!', 'So chocolatey!']));
+    if (Math.random() < .6) say(pick(recipe.bites));
   } else {
     piece.dataset.gone = '1';
     piece.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300 }).onfinish = () => piece.remove();
@@ -767,44 +998,121 @@ function eatPiece(e) {
     if (eaten >= 6) { busy = true; later(finale, 500); }
   }
 }
-function crumbs(cx, cy) {
-  for (let i = 0; i < 8; i++) {
-    const d = document.createElement('i');
-    d.className = 'confetti'; d.style.background = '#4e2714'; d.style.width = d.style.height = '7px'; d.style.borderRadius = '50%';
-    d.style.left = cx + 'px'; d.style.top = cy + 'px';
-    document.body.appendChild(d);
-    d.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${R(-60, 60)}px,${R(30, 90)}px)`, opacity: 0 }], { duration: 600 }).onfinish = () => d.remove();
+
+/* pancakes: pour on the griddle, bubbles, flip, onto the plate (three times) */
+function griddlePour() {
+  const s = STEPS[stepIdx];
+  if (busy || phase !== 'pour') return;
+  busy = true; setTargets(); sfx.pour();
+  const b = bowlWrap.getBoundingClientRect(), k = skilletWrap.getBoundingClientRect();
+  const dx = (k.left + k.width * .3) - (b.left + b.width / 2), dy = (k.top - b.top) - b.height * .25;
+  bowlWrap.animate([
+    { transform: 'none' },
+    { transform: `translate(${dx * .55}px,${dy}px) rotate(60deg)`, offset: .4 },
+    { transform: `translate(${dx * .55}px,${dy}px) rotate(65deg)`, offset: .7 },
+    { transform: 'none' }
+  ], { duration: reduce ? 300 : 1400, easing: 'ease-in-out' });
+  later(() => {
+    skPan.innerHTML = '';
+    cakeG = drawShape(skPan, shape, 130, 106, 62, 36, '#f7e7b4');
+    cakeG.style.transformBox = 'fill-box'; cakeG.style.transformOrigin = 'center';
+    cakeG.animate([{ transform: 'scale(.2)', opacity: .5 }, { transform: 'scale(1)', opacity: 1 }], { duration: 600, easing: 'ease-out' });
+    sizzle();
+    if (cakesMade === 2) batter.setAttribute('opacity', '0');
+  }, reduce ? 100 : 600);
+  later(() => addBubbles(0, s), reduce ? 400 : 1500);
+}
+function addBubbles(i, s) {
+  if (i < 7) {
+    const a = Math.random() * Math.PI * 2;
+    let r = R(.15, .6), cy = 106;
+    if (shape === 'o') r = R(.55, .8);
+    if (shape === 'mickey') { r = R(.1, .5); cy = 112; }
+    el('circle', { cx: 130 + Math.cos(a) * 62 * r, cy: cy + Math.sin(a) * 36 * r, r: R(2.5, 4.5), fill: '#fffaf0', stroke: '#d9b86a', 'stroke-width': 1.8, class: 'bub' }, cakeG);
+    tone(900 + Math.random() * 600, .05, 'sine', .04);
+    later(() => addBubbles(i + 1, s), 220);
+  } else {
+    phase = 'flip'; busy = false; hintsGiven = 0; lastAct = Date.now();
+    setTargets(skilletWrap);
+    say(s.flipSay);
   }
 }
+function flipCake() {
+  const s = STEPS[stepIdx];
+  if (busy || phase !== 'flip' || !cakeG) return;
+  busy = true; setTargets(); sfx.swish();
+  const g = cakeG;
+  g.animate([
+    { transform: 'translateY(0px) scaleY(1)' },
+    { transform: 'translateY(-70px) scaleY(0)', offset: .5 },
+    { transform: 'translateY(0px) scaleY(1)' }
+  ], { duration: reduce ? 200 : 700, easing: 'ease-in-out' });
+  later(() => {
+    g.querySelectorAll('.bub').forEach(b => b.remove());
+    g.querySelectorAll('.f').forEach(f => f.setAttribute('fill', '#dc9a4c'));
+  }, reduce ? 100 : 350);
+  later(() => { sfx.plop(); say(pick(['Flip!', 'Nice flip!', 'Wow, what a flip!'])); }, reduce ? 200 : 700);
+  later(() => {
+    g.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(90px) scale(.5)' }], { duration: 400, fill: 'forwards' });
+    addLayer(); cakesMade++;
+  }, reduce ? 500 : 1700);
+  later(() => {
+    if (cakesMade < 3) {
+      phase = 'pour'; busy = false; hintsGiven = 0; lastAct = Date.now();
+      setTargets(bowlWrap);
+      say(s.againSay);
+    } else { phase = ''; finishStep(); }
+  }, reduce ? 800 : 2300);
+}
+
 function finale() {
-  pdots[stepIdx].classList.add('done');
+  if (pdots[stepIdx]) pdots[stepIdx].classList.add('done');
   setTargets();
   grandpa.classList.add('cheer');
   sfx.yay(); confetti(70); later(() => { confetti(50); sfx.yay(); }, 800);
-  say('You did it! You are the best little chef. I love baking with you!', () => later(() => showStart(true), 900));
+  say(recipe.finale, () => later(() => showStart(true), 900));
+}
+
+/* What Grandpa says when asked to repeat (say) or when she's been idle a while (hint). */
+function promptFor(which) {
+  const s = STEPS[stepIdx];
+  if (!s) return null;
+  if (s.kind === 'decorate' && toppings >= 6) return "Tap the green check when you're all done!";
+  if (s.kind === 'griddle') {
+    if (phase === 'flip') return which === 'hint' ? s.flipHint : s.flipSay;
+    if (phase === 'pour' && cakesMade > 0 && which === 'say') return s.againSay;
+  }
+  if (which === 'say' && s.repeatSay) return s.repeatSay;
+  return s[which];
 }
 
 /* ---------- start / reset ---------- */
 function reset() {
+  recipe = null; STEPS = [CHOOSE];
   stepIdx = -1; count = 0; toppings = 0; eaten = 0;
+  shape = 'circle'; phase = ''; cakesMade = 0; cakeG = null; syrupLevel = 0;
+  batterFrom = '#f5cf63'; batterTo = '#6a3519';
   blobs.innerHTML = ''; blobs.style.opacity = '1'; bowlChips.innerHTML = '';
-  batter.setAttribute('opacity', '0'); batter.setAttribute('fill', BATTER_START); spoonRing.setAttribute('fill', BATTER_START);
+  batter.setAttribute('opacity', '0'); batter.setAttribute('fill', batterFrom); spoonRing.setAttribute('fill', batterFrom);
   bowlWrap.getAnimations().forEach(a => a.cancel());
   raw.getAnimations().forEach(a => a.cancel());
   raw.setAttribute('opacity', '0'); rawChips.innerHTML = ''; pieces.innerHTML = '';
   panWrap.style.visibility = ''; ovenPan.setAttribute('opacity', '0');
   oven.classList.remove('baking'); tdots.forEach(d => d.classList.remove('on'));
-  pdots.forEach(d => d.classList.remove('done'));
+  skPan.innerHTML = ''; stack.innerHTML = ''; syrupG.innerHTML = ''; butterG.innerHTML = '';
+  plateTop.removeAttribute('transform'); plateTop.style.opacity = '';
+  choices.innerHTML = '';
+  buildDots(0);
   items.innerHTML = ''; doneBtn.hidden = true;
-  bowlWrap.classList.remove('stirring');
+  bowlWrap.classList.remove('stirring'); bowlWrap.dataset.tool = 'spoon';
   grandpa.classList.remove('cheer', 'talking');
   stage.dataset.scene = 'bowl';
   setTargets();
 }
 function showStart(again) {
   playing = false; busy = true;
-  $('#startTitle').textContent = again ? 'Yum! All done!' : "Let's Bake Brownies!";
-  $('#startNote').textContent = again ? 'Tap to bake again' : 'Turn the sound on, then tap play';
+  $('#startTitle').textContent = again ? 'Yum! All done!' : "Let's Cook!";
+  $('#startNote').textContent = again ? 'Tap to cook again' : 'Turn the sound on, then tap play';
   $('#playBtn').setAttribute('aria-label', again ? 'Play again' : 'Play');
   start.hidden = false;
 }
@@ -816,7 +1124,7 @@ function begin() {
   start.hidden = true;
   playing = true; busy = true;
   sfx.yay();
-  nextStep("Hi there, little chef! I'm Chef Grandpa Andy. Let's bake brownies together!");
+  nextStep();
 }
 
 $('#playBtn').addEventListener('click', begin);
@@ -826,9 +1134,9 @@ $('#homeBtn').addEventListener('click', () => {
   showStart(false);
 });
 $('#repeatBtn').addEventListener('click', () => {
-  const s = STEPS[stepIdx];
-  if (!playing) { say("Hi! I'm Chef Grandpa Andy! Tap the big red button to bake with me."); return; }
-  if (s && !busy) { say(s.kind === 'decorate' && toppings >= 6 ? "Tap the green check when you're all done!" : s.say); nudge(); }
+  if (!playing) { say("Hi! I'm Chef Grandpa Andy! Tap the big red button to cook with me."); return; }
+  const line = promptFor('say');
+  if (line && !busy) { say(line); nudge(); }
 });
 doneBtn.addEventListener('click', () => {
   if (busy || STEPS[stepIdx]?.kind !== 'decorate') return;
@@ -839,6 +1147,7 @@ bowlWrap.addEventListener('pointerdown', e => {
   const s = STEPS[stepIdx]; if (!playing || !s) return;
   if (s.kind === 'stir') { e.preventDefault(); stirTick(); }
   else if (s.kind === 'pour' && !busy) pour();
+  else if (s.kind === 'griddle') griddlePour();
 });
 bowlWrap.addEventListener('pointermove', e => {
   const s = STEPS[stepIdx];
@@ -849,6 +1158,15 @@ bowlWrap.addEventListener('pointermove', e => {
 ovenWrap.addEventListener('pointerdown', () => {
   const s = STEPS[stepIdx];
   if (playing && s && s.kind === 'bake' && !busy) bake();
+});
+skilletWrap.addEventListener('pointerdown', e => {
+  const s = STEPS[stepIdx];
+  if (playing && s && s.kind === 'griddle') { e.preventDefault(); flipCake(); }
+});
+plateWrap.addEventListener('pointerdown', e => {
+  const s = STEPS[stepIdx];
+  if (!playing || busy || !s || s.kind !== 'eat' || recipe?.id !== 'pancakes') return;
+  e.preventDefault(); lastAct = Date.now(); eatLayer(e);
 });
 pan.addEventListener('pointerdown', e => {
   const s = STEPS[stepIdx];
@@ -864,8 +1182,8 @@ setInterval(() => {
   if (hintsGiven < 2 && Date.now() - lastAct > (hintsGiven ? 30000 : 15000)) {
     hintsGiven++;
     lastAct = Date.now();
-    const s = STEPS[stepIdx];
-    if (s) { say(s.kind === 'decorate' && toppings >= 6 ? "Tap the green check when you're all done!" : s.hint); nudge(); }
+    const line = promptFor('hint');
+    if (line) { say(line); nudge(); }
   }
 }, 1000);
 
