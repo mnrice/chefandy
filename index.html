@@ -449,17 +449,27 @@ function stopVoice() {
   if (curSrc) { try { curSrc.onended = null; curSrc.stop(); } catch (e) {} curSrc = null; }
   try { speechSynthesis.cancel(); } catch (e) {}
 }
-// Pause Grandpa (and all sounds) when the tab is hidden; carry on when it comes back.
-document.addEventListener('visibilitychange', () => {
+// Grandpa (and every sound) goes quiet whenever nobody is on the page: another tab, another app or
+// window, or the screen turned off. He carries on when the player comes back.
+let away = document.hidden;
+function setAway(v) {
+  if (away === v) return;
+  away = v;
   const a = actx;
-  if (document.hidden) {
+  if (v) {
     try { a && a.suspend(); } catch (e) {}
     try { speechSynthesis.cancel(); } catch (e) {}
   } else {
     try { a && a.resume(); } catch (e) {}
     lastAct = Date.now();
   }
-});
+}
+document.addEventListener('visibilitychange', () => setAway(document.hidden));
+window.addEventListener('blur', () => setAway(true));
+window.addEventListener('focus', () => setAway(false));
+window.addEventListener('pagehide', () => setAway(true));
+window.addEventListener('pageshow', () => setAway(document.hidden));
+document.addEventListener('pointerdown', () => setAway(false), true);
 
 function say(text, after) {
   const parts = (Array.isArray(text) ? text : [text]).filter(Boolean);
@@ -493,7 +503,7 @@ function say(text, after) {
   }
   let spoke = false;
   try {
-    if (window.speechSynthesis && window.SpeechSynthesisUtterance) {
+    if (!away && window.speechSynthesis && window.SpeechSynthesisUtterance) {
       const u = new SpeechSynthesisUtterance(full);
       if (voice) u.voice = voice;
       u.lang = voice ? voice.lang : 'en-US';
@@ -1177,7 +1187,7 @@ pan.addEventListener('pointerdown', e => {
 document.addEventListener('pointerdown', () => { lastAct = Date.now(); });
 
 setInterval(() => {
-  if (!playing || busy || start.hidden === false || document.hidden) return;
+  if (!playing || busy || start.hidden === false || away) return;
   // At most two gentle reminders per step: after 15s, then 30s more. Then Grandpa waits quietly.
   if (hintsGiven < 2 && Date.now() - lastAct > (hintsGiven ? 30000 : 15000)) {
     hintsGiven++;
