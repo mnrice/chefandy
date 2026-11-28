@@ -1,0 +1,14 @@
+/* Cookies: rolling board, cookie tray, cutters and decorating buttons */
+#stage[data-scene=cookieboard] #cookieWrap,
+#stage[data-scene=cutting] #items, #stage[data-scene=cutting] #cookieWrap,
+#stage[data-scene=cookiebake] #trayWrap, #stage[data-scene=cookiebake] #ovenWrap,
+#stage[data-scene=decor] #items, #stage[data-scene=decor] #trayWrap,
+#stage[data-scene=trayonly] #trayWrap{display:flex}
+#cookieWrap{width:min(52cqw, 115cqh, 440px); cursor:pointer}
+#stage[data-scene=cookieboard] #cookieWrap{width:min(86cqw, 125cqh, 560px)}
+#trayWrap{width:min(54cqw, 115cqh, 460px); cursor:pointer}
+#stage[data-scene=cookiebake] #trayWrap{width:min(44cqw, 105cqh, 400px)}
+#stage[data-scene=trayonly] #trayWrap{width:min(86cqw, 125cqh, 560px)}
+#stage[data-step=cut] .item, #stage[data-step=frost] .item, #stage[data-step=sprinkle] .item{width:min(14cqw, 30cqh, 104px)}
+#cPin{display:none}
+#cookieWrap.rolling #cPin{display:inline}

@@ -1,0 +1,8 @@
+/* Quiche: frying the filling, pouring it and the custard into the pie dish */
+#stage[data-scene=fry] #skilletWrap,
+#stage[data-scene=quichepour] #skilletWrap, #stage[data-scene=quichepour] #pizzaWrap,
+#stage[data-scene=custardpour] #bowlWrap, #stage[data-scene=custardpour] #pizzaWrap{display:flex}
+#stage[data-scene=fry] #skilletWrap{width:min(80cqw, 125cqh, 540px)}
+#stage[data-scene=quichepour] #skilletWrap{width:min(42cqw, 110cqh, 380px)}
+#stage[data-scene=quichepour] #pizzaWrap, #stage[data-scene=custardpour] #pizzaWrap{width:min(46cqw, 110cqh, 400px)}
+#stage[data-scene=custardpour] #bowlWrap{width:min(36cqw, 90cqh, 300px)}

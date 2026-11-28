@@ -1,0 +1,31 @@
+/* Shared equipment: mixing bowl, oven, frying pan, cutting board, pie board / pie dish. */
+#stage[data-scene=bowl] #items, #stage[data-scene=bowl] #bowlWrap,
+#stage[data-scene=pizza] #items, #stage[data-scene=pizza] #pizzaWrap,
+#stage[data-scene=pizzaonly] #pizzaWrap,
+#stage[data-scene=pizzabake] #pizzaWrap, #stage[data-scene=pizzabake] #ovenWrap,
+#stage[data-scene=chop] #chopWrap{display:flex}
+
+#bowlWrap{width:min(40cqw, 100cqh, 340px); cursor:pointer}
+#bowlWrap[data-tool=whisk] #spoonShape, #bowlWrap[data-tool=spoon] #whiskShape{display:none}
+#spoonG{display:none}
+#bowlWrap.stirring #spoonG{display:inline}
+
+/* the oven always stands to the right of whatever goes into it */
+#ovenWrap{width:min(38cqw, 90cqh, 320px); cursor:pointer; order:5}
+#oven #glow{opacity:0}
+#oven.baking #glow{animation:ovenglow .9s ease-in-out infinite alternate}
+@keyframes ovenglow{from{opacity:.25}to{opacity:.65}}
+.tdot{fill:#f6b3ae; transition:fill .2s}
+.tdot.on{fill:var(--gold)}
+
+#skilletWrap{width:min(42cqw, 125cqh, 380px); cursor:pointer}
+#chopWrap{width:min(86cqw, 125cqh, 560px); cursor:pointer}
+
+#pizzaWrap{width:min(50cqw, 118cqh, 420px); cursor:pointer}
+#stage[data-scene=pizzaonly] #pizzaWrap{width:min(86cqw, 125cqh, 560px)}
+#stage[data-scene=pizzabake] #pizzaWrap{width:min(44cqw, 110cqh, 400px)}
+#pizzaSpoon{display:none}
+#pizzaWrap.spreading #pizzaSpoon{display:inline}
+#dishG{display:none}
+#pizzaWrap[data-dish=quiche] #dishG{display:inline}
+#pizzaWrap[data-dish=quiche] #boardG{display:none}

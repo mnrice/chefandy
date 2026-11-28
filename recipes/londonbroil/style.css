@@ -1,0 +1,12 @@
+/* London broil: the steak picture switches between bag, baking pan, cutting board and plate */
+#stage[data-scene=bag] #items, #stage[data-scene=bag] #steakWrap,
+#stage[data-scene=bagpour] #bowlWrap, #stage[data-scene=bagpour] #steakWrap,
+#stage[data-scene=steakonly] #steakWrap,
+#stage[data-scene=steakbake] #steakWrap, #stage[data-scene=steakbake] #ovenWrap{display:flex}
+#steakWrap{width:min(50cqw, 115cqh, 440px); cursor:pointer}
+#stage[data-scene=steakonly] #steakWrap{width:min(84cqw, 125cqh, 560px)}
+#stage[data-scene=steakbake] #steakWrap{width:min(44cqw, 105cqh, 400px)}
+#stage[data-scene=bagpour] #bowlWrap{width:min(36cqw, 90cqh, 300px)}
+#steakWrap [data-m]{display:none}
+#steakWrap[data-mode=bag] [data-m~=bag], #steakWrap[data-mode=pan] [data-m~=pan], #steakWrap[data-mode=board] [data-m~=board], #steakWrap[data-mode=plate] [data-m~=plate]{display:inline}
+#needle{transform-origin:191px 34px; transform:rotate(-70deg)}

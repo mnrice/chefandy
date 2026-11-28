@@ -1,0 +1,2 @@
+/* Pizza: the four topping buttons are a bit smaller */
+#stage[data-step=toppings] .item{width:min(20cqw, 40cqh, 150px)}

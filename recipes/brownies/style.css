@@ -1,0 +1,6 @@
+/* Brownies: brownie pan */
+#stage[data-scene=pour] #bowlWrap, #stage[data-scene=pour] #panWrap,
+#stage[data-scene=bake] #panWrap, #stage[data-scene=bake] #ovenWrap,
+#stage[data-scene=pan] #panWrap{display:flex}
+#panWrap{width:min(44cqw, 120cqh, 400px)}
+#stage[data-scene=pan] #panWrap{width:min(84cqw, 135cqh, 580px); cursor:pointer}

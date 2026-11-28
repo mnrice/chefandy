@@ -1,0 +1,7 @@
+/* Pancakes: griddle (bowl + frying pan + plate) and the plate stack */
+#stage[data-scene=griddle] #bowlWrap, #stage[data-scene=griddle] #skilletWrap, #stage[data-scene=griddle] #plateWrap,
+#stage[data-scene=plate] #items, #stage[data-scene=plate] #plateWrap{display:flex}
+#stage[data-scene=griddle]{gap:2cqw}
+#stage[data-scene=griddle] #bowlWrap{width:min(26cqw, 70cqh, 220px)}
+#plateWrap{width:min(26cqw, 70cqh, 220px); cursor:pointer}
+#stage[data-scene=plate] #plateWrap{width:min(56cqw, 100cqh, 440px)}
