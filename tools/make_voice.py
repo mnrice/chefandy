@@ -14,7 +14,7 @@ import base64, glob, json, os, re, subprocess, sys, tempfile
 
 VOICE = 'Evan (Enhanced)'
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-KEYS = 'say|hint|finishSay|reply|finale|repeatSay|keep|againSay|flipSay|flipHint|ding|wait|doneSay|pickSay'
+KEYS = 'say|hint|finishSay|reply|finale|repeatSay|keep|againSay|flipSay|flipHint|ding|wait|doneSay|pickSay|maxSay'
 
 
 def lines_in(src):
@@ -34,7 +34,8 @@ def lines_in(src):
         for m in re.finditer(r"(\"|')(.*?)\1", arr):
             found.add(m.group(2))
     found.discard('CATCHPHRASE')
-    return {l for l in found if l.strip()}
+    # skip colour codes like '#3a302c' that sit in pick([...]) lists of drawing code
+    return {l for l in found if l.strip() and not re.fullmatch(r'#[0-9a-fA-F]{3,8}', l)}
 
 
 def read(path):

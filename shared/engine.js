@@ -271,7 +271,7 @@ function svgPoint(svg, e) {
 }
 
 /* ---------- what Grandpa says between steps ---------- */
-const CHOOSE = { kind: 'recipe', say: "Hi there, little chef! I'm Chef Grandpa Andy. What do you want to make today? Brownies, pancakes, pizza, cookies, quiche, or London broil?", repeatSay: 'What do you want to make today? Brownies, pancakes, pizza, cookies, quiche, or London broil?', hint: 'Tap the one you want to make!' };
+const CHOOSE = { kind: 'recipe', say: "Hi there, little chef! I'm Chef Grandpa Andy. What do you want to make today? Tap a picture!", repeatSay: 'What do you want to make today? Tap a picture!', hint: 'Tap the one you want to make!' };
 const PRAISE = ['Great job!', 'Wonderful!', 'You are a super chef!', 'Perfect!', 'Way to go!', 'Ooh, yummy!', 'CATCHPHRASE', 'CATCHPHRASE'];
 // Grandpa's catchphrases take turns: Candy Gram, then Land Shark, then Candy Gram...
 let catchIdx = 0;

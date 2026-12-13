@@ -1,0 +1,12 @@
+/* Ice cream: the cone / cup / bowl with its scoops, and the buttons beside it */
+#stage[data-scene=sundae]{gap:2cqw}
+#stage[data-scene=sundae] #items{max-width:42cqw}
+#stage[data-scene=sundae] #items, #stage[data-scene=sundae] #sundaeWrap,
+#stage[data-scene=sundaeonly] #sundaeWrap{display:flex}
+/* The ice cream is tall (the picture is 240 wide x 380 high), so its width is capped at 60% of the
+   counter's height: it then never rises above the counter into Grandpa's speech bubble.
+   It stands on the bottom of the counter area instead of being centered. */
+#sundaeWrap{width:min(42cqw, 60cqh, 340px); cursor:pointer; align-self:flex-end}
+#stage[data-scene=sundaeonly] #sundaeWrap{width:min(70cqw, 60cqh, 400px)}
+#stage[data-step=scoops] .item, #stage[data-step=sundaetops] .item,
+#stage[data-step=sauce] .item, #stage[data-step=cherry] .item{width:min(19cqw, 42cqh, 150px)}

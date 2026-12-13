@@ -67,7 +67,7 @@ button:focus-visible{outline:4px solid var(--cherry); outline-offset:3px}
 .item svg{width:100%; height:auto; display:block; overflow:visible}
 .item.picked{background:rgba(255,255,255,.7); border-radius:18px; box-shadow:0 0 0 4px var(--gold)}
 #choices{gap:2cqw; flex-wrap:wrap; justify-content:center; align-items:center}
-.choice{box-sizing:border-box; background:var(--paper); border:4px solid var(--ink); border-radius:24px; padding:8px; width:min(30cqw, 44cqh, 190px); box-shadow:0 6px 0 var(--ink); cursor:pointer; transition:opacity .3s}
+.choice{box-sizing:border-box; background:var(--paper); border:4px solid var(--ink); border-radius:24px; padding:8px; width:min(30cqw, 30cqh, 190px); box-shadow:0 6px 0 var(--ink); cursor:pointer; transition:opacity .3s}
 .choice svg{width:100%; height:auto; display:block; overflow:visible}
 .choice.picked{animation:none; transform:scale(1.08); background:var(--gold)}
 #choices.done .choice:not(.picked){opacity:.3}
@@ -114,7 +114,7 @@ button:focus-visible{outline:4px solid var(--cherry); outline-offset:3px}
 
 @media (orientation:landscape){
   .kitchen{--T:48}
-  .choice{width:min(14cqw, 72cqh, 180px)}
+  .choice{width:min(21cqw, 44cqh, 180px)}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important}
